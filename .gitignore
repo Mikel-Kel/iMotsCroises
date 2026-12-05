@@ -1,0 +1,17 @@
+.DS_Store
+
+# Xcode (réglages propres à l'utilisateur)
+xcuserdata/
+*.xcuserstate
+
+# Build
+build/
+DerivedData/
+.build/
+.swiftpm/
+
+# xcode-build-server (généré, propre à la machine)
+buildServer.json
+
+# Réglages locaux de VS Code
+.vscode/
