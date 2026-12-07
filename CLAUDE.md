@@ -1,25 +1,22 @@
-# Mots croisés — app iOS (iPhone et iPad)
+# iMotsCroises — PWA (front-end)
 
-Application personnelle de mots croisés, native, pour iPhone et iPad. Nom affiché : « Mots croisés ».
-Développeur unique : Michel. Développée sur le Mac `airmike` (MacBook Air M1, macOS 27, Xcode 27).
+Application personnelle de mots croisés pour l'iPhone, l'iPad et le Mac : joue les grilles de la page « Jeux » de
+*24 heures*, lues et publiées par le Mac. Nom affiché : « Mots croisés ». Développeur unique : Michel.
 
-Repos liés : app myTooling dans `../myTooling` (releases des repos). Repo GitHub privé `Mikel-Kel/MotsCroises`.
+Repos liés : lecture du PDF et publication dans `../Backend` (paquet Swift `Crossword/`, script `processCrossWords`),
+proxy Flask dans `../hometools-proxy`, PWA sœurs `../HomeTools` et `../iHomeTools` (même socle). Chacun a son propre CLAUDE.md.
 
-## Stack
+**Contrat de référence : `docs/CONTRAT.md`** (architecture, périmètre, feuille de route, décisions).
+**Contrat d'échange avec le Mac : `../Backend/docs/crosswords-contract.md`** (fichiers publiés, progression).
+Toute évolution s'y reporte.
 
-- SwiftUI, Swift, projet Xcode `MotsCroises.xcodeproj` (format de projet d'Xcode 27, `project.xcproj` en JSON ;
-  dossiers synchronisés : un fichier ajouté dans `MotsCroises/` fait partie de la cible sans modifier le projet).
-- Cibles : `MotsCroises` (app), `MotsCroisesTests` (Swift Testing), `MotsCroisesUITests`. Schéma partagé : `MotsCroises`.
-- Bundle : `local.Michel.MotsCroises`. iPhone et iPad (`TARGETED_DEVICE_FAMILY` `1,2`), iOS 27.2 au minimum.
-- Aucun package externe sans l'accord de Michel.
+## Stack (prévue, étape 11)
 
-## Build
-
-- Vérification en ligne de commande, dans un dossier temporaire et sans signature :
-  `xcodebuild build -project MotsCroises.xcodeproj -scheme MotsCroises -destination "generic/platform=iOS Simulator"`
-  `-derivedDataPath <dossier temporaire> CODE_SIGNING_ALLOWED=NO`.
-- Installation sur l'iPhone et l'iPad : depuis Xcode (⌘R sur l'appareil), pas de livraison par myTooling.
-- Après chaque modification du code : vérifier que le build passe avant de rendre la main.
+- Vue 3 + TypeScript + Vite, comme iHomeTools ; web app de l'écran d'accueil (manifest + balises meta), pas de service worker.
+- Déployée sur GitHub Pages ; **le repo devient public** : aucun secret, aucune grille ni donnée réelle dans le code ou
+  les exemples. `VITE_PROXY_URL` dans `.env.local` (ignoré) ; la clé du proxy est saisie une fois par appareil et rangée
+  chiffrée.
+- Accès aux données uniquement par le proxy (`/api/whoami`, `/api/s3/read`, `/api/s3/write`), environnement `hometools`.
 
 ## Versions
 
@@ -28,6 +25,7 @@ Repos liés : app myTooling dans `../myTooling` (releases des repos). Repo GitHu
 ## Règles de travail
 
 - Fichiers complets et propres, prêts pour la production : aucun reliquat de POC ni code de test.
-- Travail par petites étapes : une modification, compilation, test par Michel, puis on continue.
+- Travail par petites étapes : une modification, build, test par Michel, puis on continue.
 - Michel décide de l'architecture : proposer les options et attendre son accord avant tout changement structurel.
-- Code et commentaires en anglais ; échanges avec Michel en français.
+- Aucune dépendance externe sans l'accord de Michel.
+- Code et commentaires en anglais ; interface, documentation et échanges avec Michel en français.
