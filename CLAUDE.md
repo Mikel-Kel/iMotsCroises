@@ -7,7 +7,7 @@ Repos liés : lecture du PDF et publication dans `../Backend` (paquet Swift `Cro
 proxy Flask dans `../hometools-proxy`, PWA sœurs `../HomeTools` et `../iHomeTools` (même socle). Chacun a son propre CLAUDE.md.
 
 **Contrat de référence : `docs/CONTRAT.md`** (architecture, périmètre, feuille de route, décisions).
-**Contrat d'échange avec le Mac : `../Backend/docs/crosswords-contract.md`** (fichiers publiés, progression).
+**Contrat d'échange avec le Mac : `../Backend/docs/games-contract.md`** (fichiers publiés, progression).
 Toute évolution s'y reporte.
 
 ## Stack (prévue, étape 11)
