@@ -1,17 +1,19 @@
-.DS_Store
+# Dependencies and build
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
 
-# Xcode (réglages propres à l'utilisateur)
-xcuserdata/
-*.xcuserstate
+# Local variables (proxy URL): never versioned
+*.local
+.env.local
 
-# Build
-build/
-DerivedData/
-.build/
-.swiftpm/
+# Logs
+*.log
+npm-debug.log*
 
-# xcode-build-server (généré, propre à la machine)
-buildServer.json
-
-# Réglages locaux de VS Code
+# Editors and system
 .vscode/
+.idea
+.DS_Store
+*.sw?

@@ -10,17 +10,53 @@ proxy Flask dans `../hometools-proxy`, PWA sœurs `../HomeTools` et `../iHomeToo
 **Contrat d'échange avec le Mac : `../Backend/docs/games-contract.md`** (fichiers publiés, progression).
 Toute évolution s'y reporte.
 
-## Stack (prévue, étape 11)
+## Stack
 
-- Vue 3 + TypeScript + Vite, comme iHomeTools ; web app de l'écran d'accueil (manifest + balises meta), pas de service worker.
-- Déployée sur GitHub Pages ; **le repo devient public** : aucun secret, aucune grille ni donnée réelle dans le code ou
-  les exemples. `VITE_PROXY_URL` dans `.env.local` (ignoré) ; la clé du proxy est saisie une fois par appareil et rangée
-  chiffrée.
-- Accès aux données uniquement par le proxy (`/api/whoami`, `/api/s3/read`, `/api/s3/write`), environnement `hometools`.
+- Vue 3 + TypeScript + Vite, sans routeur, mêmes dépendances et versions qu'iHomeTools (accord de Michel, 2026-12-08).
+  Alias `@/` → `src/`, base `/iMotsCroises/` en production. Web app de l'écran d'accueil (manifest + balises meta),
+  pas de service worker. Icône : `public/icons/` (192 et 512 px), `src/assets/icons/app.png` (en-tête).
+- Déployée sur GitHub Pages : `https://mikel-kel.github.io/iMotsCroises/`, même origine que HomeTools et iHomeTools
+  (déjà acceptée par le proxy en CORS). **Le repo est public** : aucun secret, aucune grille ni donnée réelle dans le
+  code ou les exemples.
+  - `.env.local` (ignoré) : `VITE_PROXY_URL`. Toute variable `VITE_*` finit en clair dans le bundle public.
+  - La clé du proxy n'est jamais dans le build : saisie une fois par appareil, rangée chiffrée (`proxyKeyVault.ts`,
+    coffre propre à l'app `imotscroises-vault`).
+- Commandes : `npm run dev` (http://localhost:5173), `npm run build` (`vue-tsc -b && vite build`). Pas de tests ni de lint.
+  `noUnusedLocals` / `noUnusedParameters` : tout code inutilisé fait échouer le build. Après chaque modification du
+  code : vérifier que le build passe avant de rendre la main.
+
+## Architecture
+
+- `src/core/` : proxy, environnement, version, maintenance, stockage ; un dossier par jeu dans `src/features/`
+  (`crosswords/` ; le sudoku viendrait à côté, avec un écran d'accueil à partir du deuxième jeu). Le cœur n'importe
+  jamais un jeu.
+- Pièces reprises d'iHomeTools (`proxyClient`, `proxyKeyVault`, `environmentGuard`, `environmentState`,
+  `browserStorage`, `dataStore`, `versionGuard`, `appStatusGuard`, contrats `environment`, `read`, `appStatus`,
+  `AppUnavailable.vue`, `theme.css`) : même comportement, commentaires traduits ; une correction faite d'un côté se
+  reporte de l'autre. Écarts voulus : capacités de whoami non lues (aucune capacité de domaine, D4), pas de
+  `holdReloadWhile` ni d'`onAppParameters` tant qu'aucun jeu n'en a besoin.
+- Réseau : uniquement le proxy, via Tailscale (`proxyFetch`, seul module qui lit `VITE_PROXY_URL` et envoie
+  `X-Proxy-Key`). Chaque appareil d'un joueur doit être déclaré dans `identities` d'`environments.json` du proxy.
+  Démarrage par `GET /api/whoami`, relance toutes les minutes et au retour au premier plan ; écran bloquant
+  `AppUnavailable.vue` (refus, clé absente ou refusée, contrat incompatible). Hors ligne avec une clé rangée : l'app
+  s'ouvre avec la dernière liste gardée, bandeau d'état.
+- Joueur : `owner` de whoami (`deviceOwner`, gardé sous `ht:<envId>:owner`), à défaut le `device`
+  (contrat d'échange §5).
+- Version : `__APP_VERSION__` (package.json) comparée à `iMotsCroisesVersion` de `settings/AppParameters.json`
+  (écrite par myTooling à chaque Deliver) ; mêmes fréquences qu'iHomeTools. Bandeau « Recharger » / « Plus tard ».
+- Maintenance : `settings/appStatus.json`, bandeau sans blocage.
+- Stockage de l'appareil : localStorage préfixé `ht:<envId>:` (contrat multi-environnements §10), noms commençant par
+  le jeu (`crosswords.index`) : sur le Mac, Safari partage ce stockage avec HomeTools et iHomeTools.
+- Mots croisés (`src/features/crosswords/`) : `games/crosswords/index.json` (lecteur `contracts/crosswordIndex.ts`,
+  service `services/crosswordIndexData.ts`), lu à la connexion, au retour au premier plan et sur « Actualiser », copie
+  gardée. `CrosswordsModule.vue` : liste dans l'ordre du Mac, date (« Jeudi 3 décembre », année si ce n'est pas
+  l'année en cours), taille, « Solution disponible », « Solution demain » (jour de parution, heure de Zurich) ou
+  « Solution bientôt » (jour passé, publication de 02:00 pas encore faite).
 
 ## Versions
 
-- Version = tag git `vX.Y.Z`, posé par myTooling (« Commit + Tag »). Ne pas commiter : Michel passe par myTooling.
+- Version = `version` de package.json et tag git `vX.Y.Z`, posés par myTooling (« Commit + Tag », « Deliver
+  afterwards » pour livrer). Ne pas commiter : Michel passe par myTooling.
 
 ## Règles de travail
 
@@ -29,3 +65,4 @@ Toute évolution s'y reporte.
 - Michel décide de l'architecture : proposer les options et attendre son accord avant tout changement structurel.
 - Aucune dépendance externe sans l'accord de Michel.
 - Code et commentaires en anglais ; interface, documentation et échanges avec Michel en français.
+- Ne jamais lire ni afficher de fichier `.env*` ou contenant des secrets.
