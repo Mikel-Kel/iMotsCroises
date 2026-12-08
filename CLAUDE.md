@@ -3,7 +3,7 @@
 Application personnelle de mots croisés pour l'iPhone, l'iPad et le Mac : joue les grilles de la page « Jeux » de
 *24 heures*, lues et publiées par le Mac. Nom affiché : « Mots croisés ». Développeur unique : Michel.
 
-Repos liés : lecture du PDF et publication dans `../Backend` (paquet Swift `Crossword/`, script `processCrossWords`),
+Repos liés : lecture du PDF et publication dans `../Backend` (paquet Swift `Crossword/`, script `processGames`),
 proxy Flask dans `../hometools-proxy`, PWA sœurs `../HomeTools` et `../iHomeTools` (même socle). Chacun a son propre CLAUDE.md.
 
 **Contrat de référence : `docs/CONTRAT.md`** (architecture, périmètre, feuille de route, décisions).

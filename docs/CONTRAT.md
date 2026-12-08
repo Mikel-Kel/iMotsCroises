@@ -12,7 +12,7 @@ page enregistré depuis l'app e-Paper. Usage strictement personnel (abonné), au
 | Partie | Où | Rôle |
 |---|---|---|
 | Lecture du PDF | `../Backend/Crossword` (paquet Swift, privé) | grille, définitions, solution, contrôles ; format de la page dans `Crossword/docs/source-format.md` |
-| Traitement et publication | `../Backend` (`watchDownloads`, `processCrossWords`) | reconnaît le PDF déposé, le fait lire, publie dans le magasin `data` |
+| Traitement et publication | `../Backend` (`watchDownloads`, `processGames`, agent `releaseGames` à 02:00) | reconnaît le PDF déposé, le fait lire, publie dans le magasin `data` |
 | Échange | `../Backend/docs/games-contract.md` | fichiers publiés (`games/`), conservation, progression des joueurs |
 | Frontend | ce repo, `iMotsCroises` (PWA, public) | liste des grilles, jeu, progression |
 
@@ -50,8 +50,8 @@ Faits au Mac à la lecture du PDF (contrat d'échange §3) :
 |---|---|---|---|
 | 1–7 | Analyse du PDF, extraction complète et contrôles, validés sur trois exemples (d'abord pour une app iOS native) | Backend/Crossword | Fait |
 | 8 | Passage en PWA : paquet déplacé dans le Backend, app iOS retirée, contrat d'échange 1.0 | les deux | Fait |
-| 9 | Outil `mots-publish` (fichiers du contrat, envoi, règle du lendemain, conservation) et tests | Backend/Crossword | En cours |
-| 10 | `watchDownloads` : motif « 24 heures » ; `processCrossWords` | Backend | À faire |
+| 9 | Outil `mots-publish` (fichiers du contrat, envoi, règle du lendemain, conservation) et tests | Backend/Crossword | Fait |
+| 10 | `watchDownloads` : motif « 24 heures » ; `processGames` ; agent `releaseGames` (02:00) | Backend | En cours |
 | 11 | Squelette d'`iMotsCroises` (base d'iHomeTools) et liste des grilles | iMotsCroises | À faire |
 | 12 | Écran de jeu : grille, définition, clavier | iMotsCroises | À faire |
 | 13 | Progression dans le magasin, vérifier / révéler, PDF | iMotsCroises | À faire |
