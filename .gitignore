@@ -1,0 +1,19 @@
+# Dependencies and build
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Local variables (proxy URL): never versioned
+*.local
+.env.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors and system
+.vscode/
+.idea
+.DS_Store
+*.sw?
