@@ -52,7 +52,7 @@ Faits au Mac à la lecture du PDF (contrat d'échange §3) :
 | 8 | Passage en PWA : paquet déplacé dans le Backend, app iOS retirée, contrat d'échange 1.0 | les deux | Fait |
 | 9 | Outil `mots-publish` (fichiers du contrat, envoi, règle du lendemain, conservation) et tests | Backend/Crossword | Fait |
 | 10 | `watchDownloads` : motif « 24 heures » ; `processGames` ; agent `releaseGames` (02:00) | Backend | Fait |
-| 11 | Squelette d'`iMotsCroises` (base d'iHomeTools) et liste des grilles | iMotsCroises | En cours |
+| 11 | Squelette d'`iMotsCroises` (base d'iHomeTools) et liste des grilles | iMotsCroises | Fait |
 | 12 | Écran de jeu : grille, définition, clavier | iMotsCroises | À faire |
 | 13 | Progression dans le magasin, vérifier / révéler, PDF | iMotsCroises | À faire |
 
