@@ -69,3 +69,49 @@ export function writeStored(
     return false;
   }
 }
+
+/* Names stored under the environment that start with prefix. */
+export function storedNames(
+  prefix: string
+): string[] {
+  const start =
+    storageKey(prefix);
+
+  if (!start) {
+    return [];
+  }
+
+  const names: string[] = [];
+
+  try {
+    for (let index = 0; index < localStorage.length; index++) {
+      const key =
+        localStorage.key(index);
+
+      if (key?.startsWith(start)) {
+        names.push(prefix + key.slice(start.length));
+      }
+    }
+  } catch {
+    return [];
+  }
+
+  return names;
+}
+
+export function removeStored(
+  name: string
+) {
+  const key =
+    storageKey(name);
+
+  if (!key) {
+    return;
+  }
+
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    /* Storage unavailable: nothing to remove. */
+  }
+}

@@ -25,6 +25,8 @@ import {
   type CrosswordIndex,
 } from "@/features/crosswords/contracts/crosswordIndex";
 
+import { prunePuzzles } from "./puzzleData";
+
 /* =========================
    List of the published crosswords
 
@@ -33,7 +35,8 @@ import {
    Copy kept on the device (ht:<envId>:crosswords.index, about
    2 KB for 30 puzzles): the list opens offline with the last
    one received. The list shown stays in place during a
-   reload and after a failure.
+   reload and after a failure. Each index read removes the
+   copies of the puzzles it no longer lists (puzzleData.ts).
 ========================= */
 
 const INDEX_CACHE = "crosswords.index";
@@ -69,8 +72,12 @@ async function loadIndex() {
       raw === null;
 
     if (raw !== null) {
-      crosswordIndex.value = readCrosswordIndex(raw);
+      const index =
+        readCrosswordIndex(raw);
+
+      crosswordIndex.value = index;
       writeStored(INDEX_CACHE, raw);
+      prunePuzzles(index);
     }
 
     indexError.value = "";

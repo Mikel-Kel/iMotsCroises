@@ -25,10 +25,21 @@ import {
 import CrosswordsModule from "@/features/crosswords/CrosswordsModule.vue";
 
 import {
+  crosswordIndex,
   indexError,
   indexLoading,
   refreshIndex,
 } from "@/features/crosswords/services/crosswordIndexData";
+
+import {
+  dayTitle,
+  zurichToday,
+} from "@/features/crosswords/format";
+
+import {
+  closePuzzle,
+  openedPuzzleId,
+} from "@/features/crosswords/services/navigation";
 
 /* =========================
    App frame
@@ -37,6 +48,9 @@ import {
    banner (connection, maintenance, reading error), new
    version banner (« Recharger », « Plus tard »), then the
    crosswords. A home screen comes with a second game.
+
+   While a puzzle is played, the header shows its date and
+   « ‹ Grilles » instead of the icon and « Actualiser ».
 
    The screens open as soon as the environment is known, by
    whoami or, offline, by the key vault (appUsable);
@@ -103,6 +117,16 @@ function sinceText(
   return `${pad(date.getDate())}.${pad(date.getMonth() + 1)} à ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+const title =
+  computed(() => {
+    const entry =
+      crosswordIndex.value?.puzzles.find(puzzle => puzzle.id === openedPuzzleId.value);
+
+    return entry
+      ? dayTitle(entry.date, zurichToday())
+      : "Mots croisés";
+  });
+
 const envLabel =
   computed(() => environment.value?.label ?? storedEnvId.value ?? "");
 
@@ -116,7 +140,17 @@ const version =
     class="shell"
   >
     <header class="app-header">
+      <button
+        v-if="openedPuzzleId"
+        type="button"
+        class="button back"
+        @click="closePuzzle"
+      >
+        ‹ Grilles
+      </button>
+
       <img
+        v-else
         class="app-icon"
         :src="appIcon"
         width="48"
@@ -126,13 +160,13 @@ const version =
       >
 
       <div class="title">
-        <h1>Mots croisés</h1>
+        <h1>{{ title }}</h1>
 
         <span class="subtitle">{{ envLabel }} · v{{ version }}</span>
       </div>
 
       <button
-        v-if="environment"
+        v-if="environment && !openedPuzzleId"
         type="button"
         class="button"
         :disabled="indexLoading"
@@ -227,6 +261,14 @@ const version =
   user-select: none;
 }
 
+/* « ‹ Grilles »: same height as the icon. */
+.back {
+  flex: none;
+
+  min-height: 48px;
+  padding: 0 14px;
+}
+
 /* Title on the left, next to the icon; « Actualiser » pushed to the right. */
 .title {
   flex: 1;
@@ -236,7 +278,11 @@ const version =
 .title h1 {
   margin: 0;
 
+  overflow: hidden;
+
   font-size: var(--font-size-xl);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .subtitle {

@@ -47,11 +47,31 @@ Toute évolution s'y reporte.
 - Maintenance : `settings/appStatus.json`, bandeau sans blocage.
 - Stockage de l'appareil : localStorage préfixé `ht:<envId>:` (contrat multi-environnements §10), noms commençant par
   le jeu (`crosswords.index`) : sur le Mac, Safari partage ce stockage avec HomeTools et iHomeTools.
-- Mots croisés (`src/features/crosswords/`) : `games/crosswords/index.json` (lecteur `contracts/crosswordIndex.ts`,
-  service `services/crosswordIndexData.ts`), lu à la connexion, au retour au premier plan et sur « Actualiser », copie
-  gardée. `CrosswordsModule.vue` : liste dans l'ordre du Mac, date (« Jeudi 3 décembre », année si ce n'est pas
-  l'année en cours), taille, « Solution disponible », « Solution demain » (jour de parution, heure de Zurich) ou
-  « Solution bientôt » (jour passé, publication de 02:00 pas encore faite).
+- Mots croisés (`src/features/crosswords/`) : `CrosswordsModule.vue` montre la liste (`views/PuzzleList.vue`, gardée
+  montée) ou la grille ouverte (`views/PuzzleGame.vue`, `services/navigation.ts`) ; en jeu, l'en-tête d'`App.vue`
+  montre la date de la grille et « ‹ Grilles ».
+  - Liste : `games/crosswords/index.json` (lecteur `contracts/crosswordIndex.ts`, service
+    `services/crosswordIndexData.ts`), lu à la connexion, au retour au premier plan et sur « Actualiser », copie
+    gardée (`crosswords.index`). Dans l'ordre du Mac : date (« Jeudi 3 décembre », année si ce n'est pas l'année en
+    cours, `format.ts`), taille, « Solution disponible », « Solution demain » (jour de parution, heure de Zurich) ou
+    « Solution bientôt » (jour passé, publication de 02:00 pas encore faite).
+  - Grille : `games/crosswords/<id>.json` (lecteur `contracts/crossword.ts`, `services/puzzleData.ts`), copie gardée
+    montrée d'abord (`crosswords.puzzle.<id>`), puis relue dans le magasin. Copies et lettres des grilles absentes de
+    l'index retirées à chaque lecture de l'index.
+  - Mots (`model/words.ts`) : suites d'au moins deux cases blanches ; définition de même rang dans la ligne ou la
+    colonne, « (définition absente) » au-delà (coquille du journal). Repères du journal : lignes A, B, …, colonnes
+    1, 2, …
+  - Partie (`model/useCrosswordGame.ts`) : curseur et sens ; case touchée deux fois → autre sens ; lettre → case
+    suivante du mot ; ⌫ efface puis recule ; ‹ › et Tab mot précédent ou suivant ; flèches (d'abord changement de
+    sens). Lettres gardées sur l'appareil à chaque saisie (`services/letterStore.ts`,
+    `crosswords.letters.<joueur>.<id>`, forme du fichier de progression), joueur de `services/player.ts`
+    (`crosswords.player` pour le hors ligne). Grille remplie : SHA-256 des lignes comparé à `solutionHash`,
+    « Bravo, la grille est juste ! » ou « Grille remplie, mais pas encore juste. » (aucune lecture de la solution).
+  - Écran (`components/PuzzleBoard.vue`, choix de Michel du 2026-12-08) : large (≥ 900 px) grille et toutes les
+    définitions à droite (`ClueList.vue`) ; étroit, barre de la définition courante (toucher → toutes les
+    définitions), ‹ ›, loupe quand les cases font moins de 30 px (cases de 34 px, la grille suit le curseur). Écran
+    tactile : clavier de l'app QWERTZ, A–Z, ⇄ et ⌫ (`LetterKeyboard.vue`) ; clavier physique partout. Couleurs de la
+    grille : `--grid-*` de `theme.css`.
 
 ## Versions
 

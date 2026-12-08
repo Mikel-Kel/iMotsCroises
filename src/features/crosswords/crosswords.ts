@@ -1,4 +1,5 @@
 import { startIndexWatch } from "@/features/crosswords/services/crosswordIndexData";
+import { startPlayerWatch } from "@/features/crosswords/services/player";
 
 /* =========================
    Crosswords game: start-up
@@ -7,5 +8,6 @@ import { startIndexWatch } from "@/features/crosswords/services/crosswordIndexDa
 ========================= */
 
 export function startCrosswords() {
+  startPlayerWatch();
   startIndexWatch();
 }

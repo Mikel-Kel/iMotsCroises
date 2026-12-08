@@ -1,0 +1,502 @@
+<script setup lang="ts">
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from "vue";
+
+import type { Crossword } from "@/features/crosswords/contracts/crossword";
+
+import { useCrosswordGame } from "@/features/crosswords/model/useCrosswordGame";
+
+import { lineLabel } from "@/features/crosswords/model/words";
+
+import ClueList from "./ClueList.vue";
+import CrosswordGrid from "./CrosswordGrid.vue";
+import LetterKeyboard from "./LetterKeyboard.vue";
+
+/* =========================
+   Game screen
+
+   Wide screen (iPad in landscape, Mac): the grid, and all the
+   clues on the right. Narrow screen (iPhone, iPad in
+   portrait): the grid, the clue of the current word (touch it
+   for all the clues), ‹ › for the previous and next word.
+   Touch screens get the keyboard of the app; a physical
+   keyboard works everywhere: letters, ⌫, arrows, Tab (next
+   word, with Shift the previous one), Enter (next word),
+   space (direction).
+
+   The grid fits the screen; when its cells are smaller than
+   30 px, the magnifier enlarges them and the grid scrolls to
+   keep the cursor in view.
+========================= */
+
+const props =
+  defineProps<{
+    crossword: Crossword;
+    player: string;
+  }>();
+
+const WIDE_MIN_WIDTH = 900;
+const CLUES_PANEL_WIDTH = 360;
+const ZOOM_THRESHOLD = 30;
+const ZOOMED_CELL = 34;
+const MIN_CELL = 12;
+
+const game =
+  useCrosswordGame(props.crossword, props.player);
+
+const touchScreen =
+  window.matchMedia("(pointer: coarse)").matches;
+
+const root =
+  ref<HTMLElement | null>(null);
+
+const gridArea =
+  ref<HTMLElement | null>(null);
+
+const rootWidth =
+  ref(0);
+
+const area =
+  ref({ width: 0, height: 0 });
+
+const zoomed =
+  ref(false);
+
+const cluesOpen =
+  ref(false);
+
+const wide =
+  computed(() => rootWidth.value >= WIDE_MIN_WIDTH);
+
+/*
+  Size of a cell for the grid to fit: label row and column of
+  0.8 cell, 1 px lines between the cells.
+*/
+const fitCell =
+  computed(() => {
+    const { width, height } = area.value;
+    const { width: columns, height: rows } = props.crossword;
+
+    const size =
+      Math.min(
+        (width - columns - 1) / (columns + 0.8),
+        (height - rows - 1) / (rows + 0.8)
+      );
+
+    return Math.max(MIN_CELL, Math.floor(size));
+  });
+
+const canZoom =
+  computed(() => fitCell.value < ZOOM_THRESHOLD);
+
+const cellSize =
+  computed(() =>
+    zoomed.value && canZoom.value
+      ? ZOOMED_CELL
+      : fitCell.value
+  );
+
+const clueLabel =
+  computed(() => {
+    const word =
+      game.currentWord.value;
+
+    if (!word) {
+      return "";
+    }
+
+    const arrow =
+      word.direction === "across" ? "→" : "↓";
+
+    return `${arrow} ${lineLabel(word.direction, word.line)} · ${word.rank + 1}/${word.lineCount}`;
+  });
+
+const clueText =
+  computed(() => {
+    const word =
+      game.currentWord.value;
+
+    return word
+      ? word.clue ?? "(définition absente)"
+      : "";
+  });
+
+function scrollToCursor() {
+  if (zoomed.value && canZoom.value) {
+    gridArea.value
+      ?.querySelector("[data-cursor]")
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+}
+
+watch(
+  [game.cursor, zoomed],
+
+  async () => {
+    await nextTick();
+    scrollToCursor();
+  }
+);
+
+function onKeydown(
+  event: KeyboardEvent
+) {
+  if (cluesOpen.value || event.metaKey || event.ctrlKey || event.altKey) {
+    return;
+  }
+
+  const key =
+    event.key;
+
+  if (/^[a-zA-Z]$/.test(key)) {
+    game.input(key);
+  } else if (key === "Backspace" || key === "Delete") {
+    game.erase();
+  } else if (key === "ArrowLeft") {
+    game.move(0, -1);
+  } else if (key === "ArrowRight") {
+    game.move(0, 1);
+  } else if (key === "ArrowUp") {
+    game.move(-1, 0);
+  } else if (key === "ArrowDown") {
+    game.move(1, 0);
+  } else if (key === "Tab") {
+    game.stepWord(event.shiftKey ? -1 : 1);
+  } else if (key === "Enter") {
+    game.stepWord(1);
+  } else if (key === " ") {
+    game.toggleDirection();
+  } else {
+    return;
+  }
+
+  event.preventDefault();
+}
+
+let observer: ResizeObserver | null = null;
+
+onMounted(() => {
+  observer =
+    new ResizeObserver(() => {
+      rootWidth.value = root.value?.clientWidth ?? 0;
+
+      /* The grid area of a wide screen also leaves room for the clues panel. */
+      area.value = {
+        width: gridArea.value?.clientWidth ?? 0,
+        height: gridArea.value?.clientHeight ?? 0,
+      };
+    });
+
+  if (root.value) {
+    observer.observe(root.value);
+  }
+
+  if (gridArea.value) {
+    observer.observe(gridArea.value);
+  }
+
+  window.addEventListener("keydown", onKeydown);
+});
+
+onBeforeUnmount(() => {
+  observer?.disconnect();
+  window.removeEventListener("keydown", onKeydown);
+});
+</script>
+
+<template>
+  <div
+    ref="root"
+    class="board"
+    :class="{ wide }"
+    :style="{ '--clues-width': `${CLUES_PANEL_WIDTH}px` }"
+  >
+    <div class="play">
+      <p
+        v-if="game.result.value"
+        class="result"
+        :class="game.result.value"
+        role="status"
+      >
+        {{ game.result.value === "correct" ? "Bravo, la grille est juste !" : "Grille remplie, mais pas encore juste." }}
+      </p>
+
+      <div
+        ref="gridArea"
+        class="grid-area"
+        :class="{ zoomed: zoomed && canZoom }"
+      >
+        <CrosswordGrid
+          :crossword="crossword"
+          :game="game"
+          :cell-size="cellSize"
+        />
+      </div>
+
+      <div
+        v-if="!wide"
+        class="clue-bar"
+      >
+        <button
+          v-if="canZoom"
+          type="button"
+          class="bar-button"
+          :class="{ active: zoomed }"
+          :aria-label="zoomed ? 'Grille entière' : 'Agrandir la grille'"
+          @click="zoomed = !zoomed"
+        >
+          🔍
+        </button>
+
+        <button
+          type="button"
+          class="bar-button"
+          aria-label="Mot précédent"
+          @click="game.stepWord(-1)"
+        >
+          ‹
+        </button>
+
+        <button
+          type="button"
+          class="clue-text"
+          @click="cluesOpen = true"
+        >
+          <span class="clue-label">{{ clueLabel }}</span>
+          {{ clueText }}
+        </button>
+
+        <button
+          type="button"
+          class="bar-button"
+          aria-label="Mot suivant"
+          @click="game.stepWord(1)"
+        >
+          ›
+        </button>
+      </div>
+
+      <LetterKeyboard
+        v-if="touchScreen"
+        @input="game.input"
+        @erase="game.erase"
+        @toggle="game.toggleDirection"
+      />
+    </div>
+
+    <aside
+      v-if="wide"
+      class="clues-panel"
+    >
+      <ClueList
+        :game="game"
+        :warnings="crossword.warnings"
+      />
+    </aside>
+
+    <div
+      v-if="cluesOpen && !wide"
+      class="sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Définitions"
+    >
+      <div class="sheet-header">
+        <h2>Définitions</h2>
+
+        <button
+          type="button"
+          class="button"
+          @click="cluesOpen = false"
+        >
+          Fermer
+        </button>
+      </div>
+
+      <div class="sheet-body">
+        <ClueList
+          :game="game"
+          :warnings="crossword.warnings"
+          @select="cluesOpen = false"
+        />
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.board {
+  flex: 1;
+  min-height: 0;
+
+  display: flex;
+}
+
+.play {
+  flex: 1;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.result {
+  flex: none;
+
+  margin: 0;
+  padding: 8px var(--gutter);
+
+  font-weight: 600;
+  text-align: center;
+}
+
+.result.correct {
+  background: var(--surface-soft);
+  color: var(--positive);
+}
+
+.result.wrong {
+  background: var(--surface-soft);
+  color: var(--warning);
+}
+
+.grid-area {
+  flex: 1;
+  min-height: 0;
+
+  display: flex;
+  align-items: center;
+
+  padding: 8px;
+
+  overflow: hidden;
+}
+
+/* Enlarged grid: scrolls in both directions. */
+.grid-area.zoomed {
+  align-items: flex-start;
+
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.clue-bar {
+  flex: none;
+
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+
+  min-height: 56px;
+  padding: 4px;
+
+  border-top: 1px solid var(--border);
+
+  background: var(--surface);
+}
+
+.bar-button {
+  flex: none;
+
+  width: 40px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: transparent;
+  color: var(--primary);
+
+  font-size: 1.5rem;
+
+  cursor: pointer;
+}
+
+.bar-button.active {
+  background: var(--primary-soft);
+}
+
+.clue-text {
+  flex: 1;
+  min-width: 0;
+
+  padding: 4px 8px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: var(--grid-word);
+  color: var(--text);
+
+  font-size: var(--font-size-md);
+  line-height: 1.3;
+  text-align: left;
+
+  cursor: pointer;
+}
+
+.clue-label {
+  display: block;
+
+  color: var(--text-soft);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.clues-panel {
+  flex: none;
+
+  width: var(--clues-width);
+
+  border-left: 1px solid var(--border);
+
+  background: var(--surface);
+
+  overflow-y: auto;
+}
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+
+  display: flex;
+  flex-direction: column;
+
+  padding-top: var(--safe-top);
+
+  background: var(--surface);
+}
+
+.sheet-header {
+  flex: none;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 10px var(--gutter);
+
+  border-bottom: 1px solid var(--border);
+}
+
+.sheet-header h2 {
+  margin: 0;
+
+  font-size: var(--font-size-lg);
+}
+
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+
+  padding-bottom: var(--safe-bottom);
+
+  overflow-y: auto;
+}
+</style>
