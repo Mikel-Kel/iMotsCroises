@@ -13,7 +13,6 @@ import {
   appUsable,
   environment,
   environmentBlock,
-  storedEnvId,
 } from "@/core/services/environment/environmentState";
 
 import {
@@ -44,7 +43,7 @@ import {
 /* =========================
    App frame
 
-   Header (environment, version, « Actualiser »), status
+   Header (« Gaming », version, « Actualiser »), status
    banner (connection, maintenance, reading error), new
    version banner (« Recharger », « Plus tard »), then the
    crosswords. A home screen comes with a second game.
@@ -127,9 +126,6 @@ const title =
       : "Mots croisés";
   });
 
-const envLabel =
-  computed(() => environment.value?.label ?? storedEnvId.value ?? "");
-
 const version =
   __APP_VERSION__;
 </script>
@@ -162,7 +158,7 @@ const version =
       <div class="title">
         <h1>{{ title }}</h1>
 
-        <span class="subtitle">{{ envLabel }} · v{{ version }}</span>
+        <span class="subtitle">Gaming · v{{ version }}</span>
       </div>
 
       <button
