@@ -15,7 +15,8 @@ import { EMPTY } from "@/features/crosswords/services/letterStore";
    As printed in the newspaper: column numbers on top, row
    letters on the left, grey cells numbered 1…N for the
    mystery word. The current word is highlighted, the cursor
-   cell more strongly. Cell size given by the parent (fit to
+   cell more strongly; wrong letters (« Vérifier ») in red,
+   revealed cells with a corner mark. Cell size given by the parent (fit to
    the screen, or enlarged by the magnifier).
 ========================= */
 
@@ -90,6 +91,8 @@ const rows =
           mystery: mysteryNumber(row, column) !== undefined,
           word: !crossword.blocks[row][column] && game.inCurrentWord({ row, column }),
           cursor: !crossword.blocks[row][column] && isCursor(row, column),
+          wrong: !crossword.blocks[row][column] && game.isWrong({ row, column }),
+          revealed: !crossword.blocks[row][column] && game.isRevealed({ row, column }),
         }"
         :data-cursor="isCursor(row, column) ? 'true' : undefined"
         @click="game.selectCell({ row, column })"
@@ -177,6 +180,26 @@ const rows =
 
 .cell.cursor {
   background: var(--grid-cursor);
+}
+
+.cell.wrong {
+  color: var(--grid-wrong);
+}
+
+.cell.revealed {
+  color: var(--grid-revealed);
+}
+
+/* Revealed: a small triangle in the top right corner. */
+.cell.revealed::after {
+  content: "";
+
+  position: absolute;
+  top: 0;
+  right: 0;
+
+  border-top: calc(var(--cell) * 0.28) solid var(--grid-revealed);
+  border-left: calc(var(--cell) * 0.28) solid transparent;
 }
 
 .number {

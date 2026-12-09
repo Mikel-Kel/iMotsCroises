@@ -22,15 +22,17 @@ import {
   puzzleIdOfLettersName,
 } from "./letterStore";
 
+import { SOLUTION_PREFIX } from "./solutionData";
+
 /* =========================
    Puzzles
 
    games/crosswords/<id>.json, read when the puzzle is
    opened. Copy kept on the device
    (ht:<envId>:crosswords.puzzle.<id>, about 6 KB): an opened
-   puzzle can be played offline. The copies and letters of
-   puzzles no longer in the index (retention of the Mac) are
-   removed when the index is read.
+   puzzle can be played offline. The copies, solutions and
+   letters of puzzles no longer in the index (retention of the
+   Mac) are removed when the index is read.
 ========================= */
 
 const PUZZLE_PREFIX = "crosswords.puzzle.";
@@ -71,16 +73,18 @@ export async function fetchPuzzle(
   return crossword;
 }
 
-/* Removes the copies and letters of the puzzles that left the index. */
+/* Removes the copies, solutions and letters of the puzzles that left the index. */
 export function prunePuzzles(
   index: CrosswordIndex
 ) {
   const kept =
     new Set(index.puzzles.map(entry => entry.id));
 
-  for (const name of storedNames(PUZZLE_PREFIX)) {
-    if (!kept.has(name.slice(PUZZLE_PREFIX.length))) {
-      removeStored(name);
+  for (const prefix of [PUZZLE_PREFIX, SOLUTION_PREFIX]) {
+    for (const name of storedNames(prefix)) {
+      if (!kept.has(name.slice(prefix.length))) {
+        removeStored(name);
+      }
     }
   }
 

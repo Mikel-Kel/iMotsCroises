@@ -71,6 +71,13 @@ Toute évolution s'y reporte.
     au plus toutes les 3 s, au passage en arrière-plan et à la fermeture de la grille ; hors ligne, envoi une fois
     connecté. Relue à l'ouverture, au retour au premier plan et à la connexion : la copie la plus récente
     (`updatedAt`) gagne. Joueur de `services/player.ts` (`crosswords.player` pour le hors ligne).
+  - Vérifier / révéler (`components/HelpMenu.vue`, « Aide » de la barre ou « Vérifier ou révéler… » du panneau des
+    définitions) : la case, le mot ou la grille, seulement si `solutionAvailable` de l'index (lendemain). Solution
+    lue à la première action (`contracts/crosswordSolution.ts`, `services/solutionData.ts`), gardée sur l'appareil
+    (`crosswords.solution.<id>`, contrôlée par `solutionHash`, retirée avec la grille). Vérifier : lettres fausses
+    en rouge jusqu'à leur changement (non gardées). Révéler : lettres écrites, cases marquées d'un coin et
+    verrouillées, gardées et synchronisées (`revealed` du fichier de progression) ; grille juste avec des cases
+    révélées : « Grille complète, avec N cases révélées. ». Empreinte : `model/gridHash.ts`.
   - Écran (`components/PuzzleBoard.vue`, choix de Michel du 2026-12-08) : large (≥ 900 px) grille et toutes les
     définitions à droite (`ClueList.vue`) ; étroit, barre de la définition courante (toucher → toutes les
     définitions), ‹ ›, loupe quand les cases font moins de 30 px (cases de 34 px, la grille suit le curseur). Écran

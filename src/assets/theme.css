@@ -43,6 +43,8 @@
   --grid-mystery: #d1d5db;
   --grid-word: #dbeafe;
   --grid-cursor: #93c5fd;
+  --grid-wrong: #b91c1c;
+  --grid-revealed: #1e40af;
 
 
   --font-family-base: system-ui, -apple-system, BlinkMacSystemFont,
@@ -95,6 +97,8 @@
     --grid-mystery: #475569;
     --grid-word: #1e3a8a;
     --grid-cursor: #2563eb;
+    --grid-wrong: #f87171;
+    --grid-revealed: #93c5fd;
 
   }
 }

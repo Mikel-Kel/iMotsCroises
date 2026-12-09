@@ -5,11 +5,16 @@ import {
 
 import {
   asArray,
+  asNumber,
   asObject,
   asString,
 } from "@/core/contracts/read";
 
-import { BLOCK, type Crossword } from "@/features/crosswords/contracts/crossword";
+import {
+  BLOCK,
+  type CellPosition,
+  type Crossword,
+} from "@/features/crosswords/contracts/crossword";
 
 /* =========================
    Progress kept on the device
@@ -29,6 +34,8 @@ export interface LocalProgress {
   /* null: nothing entered on this device yet. */
   updatedAt: string | null;
   letters: string[][];
+  /* revealed[row][column]: letter given by « Révéler ». */
+  revealed: boolean[][];
   completedAt: string | null;
   pending: boolean;
 }
@@ -71,6 +78,31 @@ export function lettersFromRows(
   );
 }
 
+/* Grid of revealed cells from a list of cells (white cells only). */
+export function revealedFromCells(
+  crossword: Crossword,
+  cells: CellPosition[]
+): boolean[][] {
+  const revealed =
+    crossword.blocks.map(row => row.map(() => false));
+
+  for (const { row, column } of cells) {
+    if (crossword.blocks[row]?.[column] === false) {
+      revealed[row][column] = true;
+    }
+  }
+
+  return revealed;
+}
+
+export function cellsOfRevealed(
+  revealed: boolean[][]
+): CellPosition[] {
+  return revealed.flatMap((row, rowIndex) =>
+    row.flatMap((isRevealed, column) => (isRevealed ? [{ row: rowIndex, column }] : []))
+  );
+}
+
 export function rowsOfLetters(
   letters: string[][]
 ): string[] {
@@ -90,10 +122,17 @@ export function loadLocalProgress(
       const rows =
         asArray(object?.letters).map(row => asString(row));
 
+      const revealed =
+        asArray(object?.revealed).map(cell => ({
+          row: asNumber(asObject(cell)?.row, -1),
+          column: asNumber(asObject(cell)?.column, -1),
+        }));
+
       return object && rows.length === crossword.height
         ? {
             updatedAt: asString(object.updatedAt) || null,
             letters: lettersFromRows(crossword, rows),
+            revealed: revealedFromCells(crossword, revealed),
             completedAt: asString(object.completedAt) || null,
             /* Copies kept before the store sync: sent once. */
             pending: object.pending !== false,
@@ -104,6 +143,7 @@ export function loadLocalProgress(
   return stored ?? {
     updatedAt: null,
     letters: emptyLetters(crossword),
+    revealed: revealedFromCells(crossword, []),
     completedAt: null,
     pending: false,
   };
@@ -118,6 +158,7 @@ export function saveLocalProgress(
     id: crossword.id,
     updatedAt: progress.updatedAt,
     letters: rowsOfLetters(progress.letters),
+    revealed: cellsOfRevealed(progress.revealed),
     completedAt: progress.completedAt,
     pending: progress.pending,
   });

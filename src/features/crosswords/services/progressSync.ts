@@ -25,7 +25,9 @@ import {
 } from "@/features/crosswords/contracts/progress";
 
 import {
+  cellsOfRevealed,
   lettersFromRows,
+  revealedFromCells,
   rowsOfLetters,
   saveLocalProgress,
   type LocalProgress,
@@ -60,6 +62,7 @@ export function useProgressSync(
   player: string,
   initial: LocalProgress,
   letters: Ref<string[][]>,
+  revealed: Ref<boolean[][]>,
   completedAt: Ref<string | null>
 ) {
   const local: LocalProgress = {
@@ -75,6 +78,7 @@ export function useProgressSync(
 
   function keepLocal() {
     local.letters = letters.value;
+    local.revealed = revealed.value;
     local.completedAt = completedAt.value;
 
     saveLocalProgress(crossword, player, local);
@@ -109,6 +113,7 @@ export function useProgressSync(
           updatedAt: sent,
           device,
           letters: rowsOfLetters(local.letters),
+          revealed: cellsOfRevealed(local.revealed),
           completedAt: local.completedAt,
         })
       );
@@ -158,6 +163,7 @@ export function useProgressSync(
       local.pending = false;
 
       letters.value = lettersFromRows(crossword, stored.letters);
+      revealed.value = revealedFromCells(crossword, stored.revealed);
       completedAt.value = stored.completedAt;
 
     } else if (local.pending) {
@@ -166,7 +172,7 @@ export function useProgressSync(
   }
 
   watch(
-    [letters, completedAt],
+    [letters, revealed, completedAt],
 
     () => {
       if (applyingStore) {

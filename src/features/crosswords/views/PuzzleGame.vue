@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  computed,
   onMounted,
   ref,
   shallowRef,
@@ -10,6 +11,8 @@ import { log } from "@/core/utils/logger";
 import type { Crossword } from "@/features/crosswords/contracts/crossword";
 
 import PuzzleBoard from "@/features/crosswords/components/PuzzleBoard.vue";
+
+import { crosswordIndex } from "@/features/crosswords/services/crosswordIndexData";
 
 import { player } from "@/features/crosswords/services/player";
 
@@ -35,6 +38,12 @@ const props =
 
 const crossword =
   shallowRef<Crossword | null>(cachedPuzzle(props.id));
+
+/* From the index: true from the day after the issue, once the Mac has published the solution. */
+const solutionAvailable =
+  computed(() =>
+    crosswordIndex.value?.puzzles.find(entry => entry.id === props.id)?.solutionAvailable ?? false
+  );
 
 const loading =
   ref(true);
@@ -71,6 +80,7 @@ onMounted(async () => {
     :key="`${crossword.id}:${crossword.solutionHash}:${player}`"
     :crossword="crossword"
     :player="player"
+    :solution-available="solutionAvailable"
   />
 
   <p

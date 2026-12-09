@@ -10,12 +10,24 @@ import {
 
 import type { Crossword } from "@/features/crosswords/contracts/crossword";
 
-import { useCrosswordGame } from "@/features/crosswords/model/useCrosswordGame";
+import { log } from "@/core/utils/logger";
+
+import {
+  useCrosswordGame,
+  type HelpAction,
+  type HelpScope,
+} from "@/features/crosswords/model/useCrosswordGame";
 
 import { lineLabel } from "@/features/crosswords/model/words";
 
+import {
+  loadSolution,
+  SolutionMissingError,
+} from "@/features/crosswords/services/solutionData";
+
 import ClueList from "./ClueList.vue";
 import CrosswordGrid from "./CrosswordGrid.vue";
+import HelpMenu from "./HelpMenu.vue";
 import LetterKeyboard from "./LetterKeyboard.vue";
 
 /* =========================
@@ -33,12 +45,19 @@ import LetterKeyboard from "./LetterKeyboard.vue";
    The grid fits the screen; when its cells are smaller than
    30 px, the magnifier enlarges them and the grid scrolls to
    keep the cursor in view.
+
+   « Aide » (clue bar, or top of the clues panel): verify or
+   reveal the cell, the word or the grid, from the day after
+   the issue (solutionAvailable). The solution is read at the
+   first action (solutionData.ts); the outcome shows above the
+   grid until the cursor moves.
 ========================= */
 
 const props =
   defineProps<{
     crossword: Crossword;
     player: string;
+    solutionAvailable: boolean;
   }>();
 
 const WIDE_MIN_WIDTH = 900;
@@ -70,6 +89,101 @@ const zoomed =
 
 const cluesOpen =
   ref(false);
+
+const helpOpen =
+  ref(false);
+
+const helpBusy =
+  ref(false);
+
+const notice =
+  ref<{ tone: "positive" | "warning" | "negative"; text: string } | null>(null);
+
+const resultText =
+  computed(() => {
+    if (game.result.value === "wrong") {
+      return "Grille remplie, mais pas encore juste.";
+    }
+
+    const count =
+      game.revealedCount.value;
+
+    return count === 0
+      ? "Bravo, la grille est juste !"
+      : `Grille complète, avec ${count} ${count === 1 ? "case révélée" : "cases révélées"}.`;
+  });
+
+function checkText(
+  checked: number,
+  wrong: number
+): string {
+  if (checked === 0) {
+    return "Aucune lettre à vérifier.";
+  }
+
+  if (wrong === 0) {
+    return checked === 1 ? "La lettre est juste." : "Toutes les lettres sont justes.";
+  }
+
+  return wrong === 1 ? "1 lettre fausse, en rouge." : `${wrong} lettres fausses, en rouge.`;
+}
+
+async function help(
+  action: HelpAction,
+  scope: HelpScope
+) {
+  if (action === "reveal" && scope === "grid" && !window.confirm("Révéler toute la grille ?")) {
+    return;
+  }
+
+  helpBusy.value = true;
+  notice.value = null;
+
+  try {
+    const solution =
+      await loadSolution(props.crossword);
+
+    if (!solution) {
+      notice.value = {
+        tone: "warning",
+        text: "Hors ligne : la solution n'a pas encore été lue sur cet appareil.",
+      };
+      return;
+    }
+
+    if (action === "check") {
+      const { checked, wrong } =
+        game.check(scope, solution.rows);
+
+      notice.value = {
+        tone: wrong === 0 ? "positive" : "negative",
+        text: checkText(checked, wrong),
+      };
+    } else {
+      game.reveal(scope, solution.rows);
+    }
+
+    helpOpen.value = false;
+
+  } catch (err) {
+    log.warn("[Crosswords] solution not read", err);
+
+    notice.value = {
+      tone: "negative",
+      text:
+        err instanceof SolutionMissingError
+          ? "La solution n'est pas encore publiée."
+          : `Solution non lue : ${err instanceof Error ? err.message : String(err)}`,
+    };
+
+  } finally {
+    helpBusy.value = false;
+  }
+}
+
+watch(game.cursor, () => {
+  notice.value = null;
+});
 
 const wide =
   computed(() => rootWidth.value >= WIDE_MIN_WIDTH);
@@ -147,7 +261,7 @@ watch(
 function onKeydown(
   event: KeyboardEvent
 ) {
-  if (cluesOpen.value || event.metaKey || event.ctrlKey || event.altKey) {
+  if (cluesOpen.value || helpOpen.value || event.metaKey || event.ctrlKey || event.altKey) {
     return;
   }
 
@@ -224,7 +338,16 @@ onBeforeUnmount(() => {
         :class="game.result.value"
         role="status"
       >
-        {{ game.result.value === "correct" ? "Bravo, la grille est juste !" : "Grille remplie, mais pas encore juste." }}
+        {{ resultText }}
+      </p>
+
+      <p
+        v-if="notice"
+        class="notice"
+        :class="notice.tone"
+        role="status"
+      >
+        {{ notice.text }}
       </p>
 
       <div
@@ -280,6 +403,14 @@ onBeforeUnmount(() => {
         >
           ›
         </button>
+
+        <button
+          type="button"
+          class="bar-button help"
+          @click="helpOpen = true"
+        >
+          Aide
+        </button>
       </div>
 
       <LetterKeyboard
@@ -294,6 +425,16 @@ onBeforeUnmount(() => {
       v-if="wide"
       class="clues-panel"
     >
+      <div class="panel-bar">
+        <button
+          type="button"
+          class="button"
+          @click="helpOpen = true"
+        >
+          Vérifier ou révéler…
+        </button>
+      </div>
+
       <ClueList
         :game="game"
         :warnings="crossword.warnings"
@@ -327,6 +468,14 @@ onBeforeUnmount(() => {
         />
       </div>
     </div>
+
+    <HelpMenu
+      v-if="helpOpen"
+      :available="solutionAvailable"
+      :busy="helpBusy"
+      @action="help"
+      @close="helpOpen = false"
+    />
   </div>
 </template>
 
@@ -364,6 +513,30 @@ onBeforeUnmount(() => {
 .result.wrong {
   background: var(--surface-soft);
   color: var(--warning);
+}
+
+.notice {
+  flex: none;
+
+  margin: 0;
+  padding: 6px var(--gutter);
+
+  background: var(--surface-soft);
+
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.notice.positive {
+  color: var(--positive);
+}
+
+.notice.warning {
+  color: var(--warning);
+}
+
+.notice.negative {
+  color: var(--negative);
 }
 
 .grid-area {
@@ -417,6 +590,14 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
+.bar-button.help {
+  width: auto;
+  padding: 0 8px;
+
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
 .bar-button.active {
   background: var(--primary-soft);
 }
@@ -446,6 +627,19 @@ onBeforeUnmount(() => {
   color: var(--text-soft);
   font-size: var(--font-size-xs);
   font-weight: 600;
+}
+
+/* « Vérifier ou révéler… » stays on top of the clues. */
+.panel-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+
+  padding: 10px var(--gutter);
+
+  border-bottom: 1px solid var(--border);
+
+  background: var(--surface);
 }
 
 .clues-panel {

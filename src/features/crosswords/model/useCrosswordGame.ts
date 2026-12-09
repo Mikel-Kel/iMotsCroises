@@ -9,6 +9,8 @@ import type {
   Crossword,
 } from "@/features/crosswords/contracts/crossword";
 
+import { gridHash } from "@/features/crosswords/model/gridHash";
+
 import {
   buildWords,
   type Direction,
@@ -32,6 +34,11 @@ import { useProgressSync } from "@/features/crosswords/services/progressSync";
    without reading the solution; a correct grid gets its
    completedAt.
 
+   With the solution (from the day after the issue): « Vérifier »
+   marks the wrong letters of the cell, the word or the grid
+   until they change; « Révéler » writes their letters, and the
+   revealed cells can no longer be changed.
+
    Moves: a cell touched again switches direction; a letter
    goes to the next cell of the word, erasing goes back; an
    arrow across the current direction first switches
@@ -39,6 +46,16 @@ import { useProgressSync } from "@/features/crosswords/services/progressSync";
 ========================= */
 
 export type CheckResult = "correct" | "wrong";
+
+export type HelpAction = "check" | "reveal";
+
+export type HelpScope = "cell" | "word" | "grid";
+
+function cellKey(
+  cell: CellPosition
+): string {
+  return `${cell.row}:${cell.column}`;
+}
 
 function sameCell(
   a: CellPosition,
@@ -51,15 +68,6 @@ function otherDirection(
   direction: Direction
 ): Direction {
   return direction === "across" ? "down" : "across";
-}
-
-async function sha256Hex(
-  text: string
-): Promise<string> {
-  const digest =
-    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-
-  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
 export function useCrosswordGame(
@@ -75,8 +83,15 @@ export function useCrosswordGame(
   const letters =
     ref(stored.letters);
 
+  const revealed =
+    ref(stored.revealed);
+
   const completedAt =
     ref(stored.completedAt);
+
+  /* Cells marked wrong by « Vérifier », until their letter changes. */
+  const wrongCells =
+    ref(new Set<string>());
 
   const firstWord =
     map.words[0] ?? null;
@@ -105,14 +120,29 @@ export function useCrosswordGame(
 
   const currentCells =
     computed(() =>
-      new Set((currentWord.value?.cells ?? []).map(cell => `${cell.row}:${cell.column}`))
+      new Set((currentWord.value?.cells ?? []).map(cellKey))
     );
 
   function inCurrentWord(
     cell: CellPosition
   ): boolean {
-    return currentCells.value.has(`${cell.row}:${cell.column}`);
+    return currentCells.value.has(cellKey(cell));
   }
+
+  function isRevealed(
+    cell: CellPosition
+  ): boolean {
+    return revealed.value[cell.row][cell.column];
+  }
+
+  function isWrong(
+    cell: CellPosition
+  ): boolean {
+    return wrongCells.value.has(cellKey(cell));
+  }
+
+  const revealedCount =
+    computed(() => revealed.value.reduce((count, row) => count + row.filter(Boolean).length, 0));
 
   /* Keeps the direction when the cell has a word in it, otherwise takes the other one. */
   function place(
@@ -195,11 +225,17 @@ export function useCrosswordGame(
       : null;
   }
 
+  /* Revealed cells keep their letter. */
   function setLetter(
     cell: CellPosition,
     value: string
   ) {
+    if (isRevealed(cell)) {
+      return;
+    }
+
     letters.value[cell.row][cell.column] = value;
+    wrongCells.value.delete(cellKey(cell));
   }
 
   function input(
@@ -226,7 +262,7 @@ export function useCrosswordGame(
     const cell =
       cursor.value;
 
-    if (letters.value[cell.row][cell.column] !== EMPTY) {
+    if (letters.value[cell.row][cell.column] !== EMPTY && !isRevealed(cell)) {
       setLetter(cell, EMPTY);
       return;
     }
@@ -267,6 +303,74 @@ export function useCrosswordGame(
     }
   }
 
+  function cellsOf(
+    scope: HelpScope
+  ): CellPosition[] {
+    if (scope === "cell") {
+      return isBlock(cursor.value) ? [] : [cursor.value];
+    }
+
+    if (scope === "word") {
+      return currentWord.value?.cells ?? [];
+    }
+
+    return crossword.blocks.flatMap((row, rowIndex) =>
+      row.flatMap((block, column) => (block ? [] : [{ row: rowIndex, column }]))
+    );
+  }
+
+  /* Marks the wrong letters of the scope; counts of letters checked and wrong. */
+  function check(
+    scope: HelpScope,
+    solution: string[]
+  ): { checked: number; wrong: number } {
+    const marks =
+      new Set(wrongCells.value);
+
+    let checked = 0;
+    let wrong = 0;
+
+    for (const cell of cellsOf(scope)) {
+      const letter =
+        letters.value[cell.row][cell.column];
+
+      if (letter === EMPTY) {
+        continue;
+      }
+
+      checked += 1;
+
+      if (letter === solution[cell.row].charAt(cell.column)) {
+        marks.delete(cellKey(cell));
+      } else {
+        wrong += 1;
+        marks.add(cellKey(cell));
+      }
+    }
+
+    wrongCells.value = marks;
+
+    return { checked, wrong };
+  }
+
+  /* Writes the letters of the scope; revealed cells are kept. */
+  function reveal(
+    scope: HelpScope,
+    solution: string[]
+  ) {
+    for (const cell of cellsOf(scope)) {
+      const letter =
+        solution[cell.row].charAt(cell.column);
+
+      if (letters.value[cell.row][cell.column] !== letter) {
+        letters.value[cell.row][cell.column] = letter;
+        revealed.value[cell.row][cell.column] = true;
+      }
+
+      wrongCells.value.delete(cellKey(cell));
+    }
+  }
+
   const filled =
     computed(() =>
       letters.value.every(row => row.every(cell => cell !== EMPTY))
@@ -288,7 +392,7 @@ export function useCrosswordGame(
       }
 
       const hash =
-        await sha256Hex(current.map(row => row.join("")).join("\n"));
+        await gridHash(current.map(row => row.join("")));
 
       if (run !== checkRun) {
         return;
@@ -309,7 +413,7 @@ export function useCrosswordGame(
     }
   );
 
-  useProgressSync(crossword, player, stored, letters, completedAt);
+  useProgressSync(crossword, player, stored, letters, revealed, completedAt);
 
   return {
     words: map.words,
@@ -318,7 +422,12 @@ export function useCrosswordGame(
     direction,
     currentWord,
     result,
+    revealedCount,
     inCurrentWord,
+    isRevealed,
+    isWrong,
+    check,
+    reveal,
     selectCell,
     selectWord,
     toggleDirection,

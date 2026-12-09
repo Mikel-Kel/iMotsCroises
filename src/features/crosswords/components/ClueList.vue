@@ -180,6 +180,9 @@ h2 {
   margin: 0 0.15em 0 0;
   padding: 0 0.2em;
 
+  /* Kept clear of the bar on top of the clues panel (PuzzleBoard.vue). */
+  scroll-margin-top: 64px;
+
   border: none;
   border-radius: 4px;
 
