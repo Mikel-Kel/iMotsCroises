@@ -63,10 +63,14 @@ Toute évolution s'y reporte.
     1, 2, …
   - Partie (`model/useCrosswordGame.ts`) : curseur et sens ; case touchée deux fois → autre sens ; lettre → case
     suivante du mot ; ⌫ efface puis recule ; ‹ › et Tab mot précédent ou suivant ; flèches (d'abord changement de
-    sens). Lettres gardées sur l'appareil à chaque saisie (`services/letterStore.ts`,
-    `crosswords.letters.<joueur>.<id>`, forme du fichier de progression), joueur de `services/player.ts`
-    (`crosswords.player` pour le hors ligne). Grille remplie : SHA-256 des lignes comparé à `solutionHash`,
-    « Bravo, la grille est juste ! » ou « Grille remplie, mais pas encore juste. » (aucune lecture de la solution).
+    sens). Grille remplie : SHA-256 des lignes comparé à `solutionHash`, « Bravo, la grille est juste ! » ou
+    « Grille remplie, mais pas encore juste. » (aucune lecture de la solution) ; grille juste → `completedAt`.
+  - Progression (choix de Michel du 2026-12-09) : gardée sur l'appareil à chaque saisie (`services/letterStore.ts`,
+    `crosswords.letters.<joueur>.<id>`, forme du fichier de progression plus `pending`), écrite dans le magasin
+    (`services/progressSync.ts`, `games/progress/<joueur>/crosswords/<id>.json`, lecteur `contracts/progress.ts`)
+    au plus toutes les 3 s, au passage en arrière-plan et à la fermeture de la grille ; hors ligne, envoi une fois
+    connecté. Relue à l'ouverture, au retour au premier plan et à la connexion : la copie la plus récente
+    (`updatedAt`) gagne. Joueur de `services/player.ts` (`crosswords.player` pour le hors ligne).
   - Écran (`components/PuzzleBoard.vue`, choix de Michel du 2026-12-08) : large (≥ 900 px) grille et toutes les
     définitions à droite (`ClueList.vue`) ; étroit, barre de la définition courante (toucher → toutes les
     définitions), ‹ ›, loupe quand les cases font moins de 30 px (cases de 34 px, la grille suit le curseur). Écran

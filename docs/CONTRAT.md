@@ -41,7 +41,8 @@ lesquels l'arborescence `games/` du contrat d'échange est déjà prévue.
 
 Faits au Mac à la lecture du PDF (contrat d'échange §3) :
 1. Les cases noires de la grille et celles de la solution coïncident exactement (sinon refus).
-2. Le mot mystère reconstitué à partir des cases grises 1…N est imprimé sur la page (sinon refus).
+2. Le mot mystère reconstitué à partir des cases grises 1…N est imprimé sur la page, accents et casse ignorés
+   (sinon refus).
 3. Une définition par mot d'au moins deux cases (avertissement, la grille est publiée).
 
 ## 5. Feuille de route
@@ -53,8 +54,10 @@ Faits au Mac à la lecture du PDF (contrat d'échange §3) :
 | 9 | Outil `mots-publish` (fichiers du contrat, envoi, règle du lendemain, conservation) et tests | Backend/Crossword | Fait |
 | 10 | `watchDownloads` : motif « 24 heures » ; `processGames` ; agent `releaseGames` (02:00) | Backend | Fait |
 | 11 | Squelette d'`iMotsCroises` (base d'iHomeTools) et liste des grilles | iMotsCroises | Fait |
-| 12 | Écran de jeu : grille, définition, clavier | iMotsCroises | En cours |
-| 13 | Progression dans le magasin, vérifier / révéler, PDF | iMotsCroises | À faire |
+| 12 | Écran de jeu : grille, définition, clavier, contrôle « grille juste » | iMotsCroises | Fait |
+| 13a | Progression dans le magasin, synchronisée entre les appareils d'un joueur | iMotsCroises | En cours |
+| 13b | Vérifier et révéler : case, mot, grille (à partir du lendemain) | iMotsCroises | À faire |
+| 13c | Page PDF (à partir du lendemain) | iMotsCroises | À faire |
 
 ## 6. Décisions
 

@@ -3,23 +3,35 @@ import {
   writeStored,
 } from "@/core/services/environment/browserStorage";
 
-import { asArray, asObject, asString } from "@/core/contracts/read";
+import {
+  asArray,
+  asObject,
+  asString,
+} from "@/core/contracts/read";
 
 import { BLOCK, type Crossword } from "@/features/crosswords/contracts/crossword";
 
 /* =========================
-   Letters entered, kept on the device
+   Progress kept on the device
 
    ht:<envId>:crosswords.letters.<player>.<id>, in the form of
-   the progress file (docs/games-contract.md §5): one string
-   per row, "." for an empty cell, "#" for a black cell,
-   otherwise the letter. Removed with the puzzle when the Mac
-   no longer publishes it (puzzleData.ts).
+   the progress file (docs/games-contract.md §5), plus
+   « pending »: changes not yet written in the store
+   (progressSync.ts). Removed with the puzzle when the Mac no
+   longer publishes it (puzzleData.ts).
 ========================= */
 
 export const EMPTY = ".";
 
 export const LETTERS_PREFIX = "crosswords.letters.";
+
+export interface LocalProgress {
+  /* null: nothing entered on this device yet. */
+  updatedAt: string | null;
+  letters: string[][];
+  completedAt: string | null;
+  pending: boolean;
+}
 
 function lettersName(
   player: string,
@@ -36,31 +48,21 @@ export function puzzleIdOfLettersName(
 }
 
 /* Empty grid: "#" on black cells, "." elsewhere. */
-export function emptyLetters(
+function emptyLetters(
   crossword: Crossword
 ): string[][] {
   return crossword.blocks.map(row => row.map(block => (block ? BLOCK : EMPTY)));
 }
 
-/* Stored letters of the player, or an empty grid when missing or not matching the puzzle. */
-export function loadLetters(
+/* Grid of the puzzle from rows of a file: letters A–Z kept, anything else empty. */
+export function lettersFromRows(
   crossword: Crossword,
-  player: string
+  rows: string[]
 ): string[][] {
-  const empty =
-    emptyLetters(crossword);
-
-  const rows =
-    readStored(lettersName(player, crossword.id), raw => asArray(asObject(raw)?.letters).map(row => asString(row)));
-
-  if (!rows || rows.length !== crossword.height) {
-    return empty;
-  }
-
-  return empty.map((row, rowIndex) =>
+  return emptyLetters(crossword).map((row, rowIndex) =>
     row.map((cell, column) => {
       const stored =
-        rows[rowIndex].charAt(column);
+        (rows[rowIndex] ?? "").charAt(column);
 
       return cell === BLOCK || !/^[A-Z]$/.test(stored)
         ? cell
@@ -69,14 +71,54 @@ export function loadLetters(
   );
 }
 
-export function saveLetters(
+export function rowsOfLetters(
+  letters: string[][]
+): string[] {
+  return letters.map(row => row.join(""));
+}
+
+/* Progress of the player on the device, an empty grid when missing or not matching the puzzle. */
+export function loadLocalProgress(
+  crossword: Crossword,
+  player: string
+): LocalProgress {
+  const stored =
+    readStored(lettersName(player, crossword.id), raw => {
+      const object =
+        asObject(raw);
+
+      const rows =
+        asArray(object?.letters).map(row => asString(row));
+
+      return object && rows.length === crossword.height
+        ? {
+            updatedAt: asString(object.updatedAt) || null,
+            letters: lettersFromRows(crossword, rows),
+            completedAt: asString(object.completedAt) || null,
+            /* Copies kept before the store sync: sent once. */
+            pending: object.pending !== false,
+          }
+        : null;
+    });
+
+  return stored ?? {
+    updatedAt: null,
+    letters: emptyLetters(crossword),
+    completedAt: null,
+    pending: false,
+  };
+}
+
+export function saveLocalProgress(
   crossword: Crossword,
   player: string,
-  letters: string[][]
+  progress: LocalProgress
 ) {
   writeStored(lettersName(player, crossword.id), {
     id: crossword.id,
-    updatedAt: new Date().toISOString(),
-    letters: letters.map(row => row.join("")),
+    updatedAt: progress.updatedAt,
+    letters: rowsOfLetters(progress.letters),
+    completedAt: progress.completedAt,
+    pending: progress.pending,
   });
 }

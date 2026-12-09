@@ -17,18 +17,20 @@ import {
 
 import {
   EMPTY,
-  loadLetters,
-  saveLetters,
+  loadLocalProgress,
 } from "@/features/crosswords/services/letterStore";
+
+import { useProgressSync } from "@/features/crosswords/services/progressSync";
 
 /* =========================
    A crossword being played
 
    Cursor (cell and direction), letters entered, kept on the
-   device at each change (letterStore.ts), and the final check:
-   once every cell is filled, the SHA-256 of the rows is
+   device and in the store (progressSync.ts), and the final
+   check: once every cell is filled, the SHA-256 of the rows is
    compared with solutionHash (docs/games-contract.md §4.3),
-   without reading the solution.
+   without reading the solution; a correct grid gets its
+   completedAt.
 
    Moves: a cell touched again switches direction; a letter
    goes to the next cell of the word, erasing goes back; an
@@ -67,8 +69,14 @@ export function useCrosswordGame(
   const map =
     buildWords(crossword);
 
+  const stored =
+    loadLocalProgress(crossword, player);
+
   const letters =
-    ref(loadLetters(crossword, player));
+    ref(stored.letters);
+
+  const completedAt =
+    ref(stored.completedAt);
 
   const firstWord =
     map.words[0] ?? null;
@@ -266,33 +274,33 @@ export function useCrosswordGame(
 
   let checkRun = 0;
 
-  /* The first run only checks the letters read from the device. */
-  let opened = false;
-
   watch(
     letters,
 
     async current => {
-      if (opened) {
-        saveLetters(crossword, player, current);
-      }
-
-      opened = true;
-
       const run =
         ++checkRun;
 
       if (!filled.value || !crossword.solutionHash) {
         result.value = null;
+        completedAt.value = null;
         return;
       }
 
       const hash =
         await sha256Hex(current.map(row => row.join("")).join("\n"));
 
-      if (run === checkRun) {
-        result.value = hash === crossword.solutionHash ? "correct" : "wrong";
+      if (run !== checkRun) {
+        return;
       }
+
+      result.value =
+        hash === crossword.solutionHash ? "correct" : "wrong";
+
+      completedAt.value =
+        result.value === "correct"
+          ? completedAt.value ?? new Date().toISOString()
+          : null;
     },
 
     {
@@ -300,6 +308,8 @@ export function useCrosswordGame(
       immediate: true,
     }
   );
+
+  useProgressSync(crossword, player, stored, letters, completedAt);
 
   return {
     words: map.words,
