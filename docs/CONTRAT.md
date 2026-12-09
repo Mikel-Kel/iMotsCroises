@@ -34,8 +34,12 @@ page enregistré depuis l'app e-Paper. Usage strictement personnel (abonné), au
 - Les 30 dernières grilles (réglable), les plus anciennes retirées par le Mac.
 - PDF original consultable à partir du lendemain.
 
-Hors périmètre : récupération automatique de la page depuis l'e-Paper, autres jeux de la page (sudoku…), pour
-lesquels l'arborescence `games/` du contrat d'échange est déjà prévue.
+Phase 2 (2026-12-09) : récupération automatique de l'édition complète sur l'e-Paper web (epaper.24heures.ch), chaque
+nuit à 02:00 sauf le dimanche, avec rattrapage des éditions manquantes encore proposées par le kiosque ; la page des
+mots croisés en est extraite par `mots-publish`.
+
+Hors périmètre : autres jeux de la page (sudoku…), pour lesquels l'arborescence `games/` du contrat d'échange est déjà
+prévue.
 
 ## 4. Contrôles de cohérence
 
@@ -58,6 +62,8 @@ Faits au Mac à la lecture du PDF (contrat d'échange §3) :
 | 13a | Progression dans le magasin, synchronisée entre les appareils d'un joueur | iMotsCroises | Fait |
 | 13b | Vérifier et révéler : case, mot, grille (à partir du lendemain) | iMotsCroises | Fait |
 | 13c | Page PDF (à partir du lendemain) | iMotsCroises | Fait |
+| 14 | Dépôt de l'édition complète : `mots-publish` y trouve et extrait la page des mots croisés | Backend/Crossword | En cours |
+| 15 | Script Chrome de l'e-Paper (téléchargement de l'édition, rattrapage), lancé à 02:00 par `releaseGames` | Backend | À faire |
 
 ## 6. Décisions
 
@@ -76,6 +82,9 @@ Faits au Mac à la lecture du PDF (contrat d'échange §3) :
 | D11 | Où est la solution ? | Fichier séparé `<id>-solution.json`, lu à la demande (plusieurs joueurs) | **Décidé** |
 | D12 | Combien de grilles garder ? | Les 30 dernières par jeu (`games.keep` d'`AppParameters.json`), purge par le Mac, progression comprise | **Décidé** |
 | D13 | Quand la solution est-elle accessible ? | À partir du lendemain de la parution (heure de Zurich) : solution et page retenues sur le Mac jusque-là ; le jour même, contrôle de fin par `solutionHash` | **Décidé** |
+| D14 | Récupération automatique ? | Chrome piloté par AppleScript (comme Card24) clique « Télécharger l'édition complète en PDF » ; l'édition passe par le dossier surveillé, `mots-publish` en extrait la page (2026-12-09) | **Décidé** |
+| D15 | Quand ? | À 02:00 seulement (agent `releaseGames`), sauf le dimanche, avec rattrapage des éditions manquantes | **Décidé** |
+| D16 | Session e-Paper perdue (code par e-mail) ? | Signaler (journal `ERR` et notification), ne rien tenter ; reconnexion à la main, le rattrapage récupère les jours manqués | **Décidé** |
 
 ## 7. Risques
 
