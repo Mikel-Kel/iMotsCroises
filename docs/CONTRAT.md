@@ -56,8 +56,8 @@ Faits au Mac à la lecture du PDF (contrat d'échange §3) :
 | 11 | Squelette d'`iMotsCroises` (base d'iHomeTools) et liste des grilles | iMotsCroises | Fait |
 | 12 | Écran de jeu : grille, définition, clavier, contrôle « grille juste » | iMotsCroises | Fait |
 | 13a | Progression dans le magasin, synchronisée entre les appareils d'un joueur | iMotsCroises | Fait |
-| 13b | Vérifier et révéler : case, mot, grille (à partir du lendemain) | iMotsCroises | En cours |
-| 13c | Page PDF (à partir du lendemain) | iMotsCroises | À faire |
+| 13b | Vérifier et révéler : case, mot, grille (à partir du lendemain) | iMotsCroises | Fait |
+| 13c | Page PDF (à partir du lendemain) | iMotsCroises | En cours |
 
 ## 6. Décisions
 

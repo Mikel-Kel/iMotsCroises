@@ -13,6 +13,11 @@ import type { Crossword } from "@/features/crosswords/contracts/crossword";
 import { log } from "@/core/utils/logger";
 
 import {
+  dayTitle,
+  zurichToday,
+} from "@/features/crosswords/format";
+
+import {
   useCrosswordGame,
   type HelpAction,
   type HelpScope,
@@ -29,6 +34,7 @@ import ClueList from "./ClueList.vue";
 import CrosswordGrid from "./CrosswordGrid.vue";
 import HelpMenu from "./HelpMenu.vue";
 import LetterKeyboard from "./LetterKeyboard.vue";
+import PageViewer from "./PageViewer.vue";
 
 /* =========================
    Game screen
@@ -47,8 +53,9 @@ import LetterKeyboard from "./LetterKeyboard.vue";
    keep the cursor in view.
 
    « Aide » (clue bar, or top of the clues panel): verify or
-   reveal the cell, the word or the grid, from the day after
-   the issue (solutionAvailable). The solution is read at the
+   reveal the cell, the word or the grid, or see the page of
+   the newspaper, from the day after the issue
+   (solutionAvailable). The solution is read at the
    first action (solutionData.ts); the outcome shows above the
    grid until the cursor moves.
 ========================= */
@@ -95,6 +102,17 @@ const helpOpen =
 
 const helpBusy =
   ref(false);
+
+const pageOpen =
+  ref(false);
+
+const pageTitle =
+  computed(() => `Page du ${dayTitle(props.crossword.date, zurichToday()).toLowerCase()}`);
+
+function openPage() {
+  helpOpen.value = false;
+  pageOpen.value = true;
+}
 
 const notice =
   ref<{ tone: "positive" | "warning" | "negative"; text: string } | null>(null);
@@ -261,7 +279,7 @@ watch(
 function onKeydown(
   event: KeyboardEvent
 ) {
-  if (cluesOpen.value || helpOpen.value || event.metaKey || event.ctrlKey || event.altKey) {
+  if (cluesOpen.value || helpOpen.value || pageOpen.value || event.metaKey || event.ctrlKey || event.altKey) {
     return;
   }
 
@@ -474,7 +492,15 @@ onBeforeUnmount(() => {
       :available="solutionAvailable"
       :busy="helpBusy"
       @action="help"
+      @page="openPage"
       @close="helpOpen = false"
+    />
+
+    <PageViewer
+      v-if="pageOpen"
+      :page="crossword.page"
+      :title="pageTitle"
+      @close="pageOpen = false"
     />
   </div>
 </template>

@@ -8,7 +8,8 @@ import type {
    « Vérifier » and « Révéler »
 
    Panel at the bottom of the screen: the cell, the word or the
-   whole grid. Only from the day after the issue
+   whole grid, and the page of the newspaper (which prints the
+   solution). Only from the day after the issue
    (solutionAvailable, docs/games-contract.md §4.7); before
    that, the buttons are disabled and the panel says why.
 ========================= */
@@ -21,6 +22,7 @@ defineProps<{
 const emit =
   defineEmits<{
     action: [action: HelpAction, scope: HelpScope];
+    page: [];
     close: [];
   }>();
 
@@ -51,7 +53,7 @@ const ACTIONS: { action: HelpAction; title: string }[] = [
         v-if="!available"
         class="note"
       >
-        La solution n'est publiée que le lendemain de la parution : vérifier et révéler seront possibles demain.
+        La solution n'est publiée que le lendemain de la parution : vérifier, révéler et voir la page seront possibles demain.
       </p>
 
       <section
@@ -74,6 +76,15 @@ const ACTIONS: { action: HelpAction; title: string }[] = [
           </button>
         </div>
       </section>
+
+      <button
+        type="button"
+        class="button"
+        :disabled="!available"
+        @click="emit('page')"
+      >
+        Page du journal
+      </button>
 
       <button
         type="button"
