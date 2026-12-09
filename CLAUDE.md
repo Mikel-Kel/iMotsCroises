@@ -62,7 +62,9 @@ Toute évolution s'y reporte.
     colonne, « (définition absente) » au-delà (coquille du journal). Repères du journal : lignes A, B, …, colonnes
     1, 2, …
   - Partie (`model/useCrosswordGame.ts`) : curseur et sens ; case touchée deux fois → autre sens ; lettre → case
-    suivante du mot ; ⌫ efface puis recule ; ‹ › et Tab mot précédent ou suivant ; flèches (d'abord changement de
+    vide suivante du mot (depuis son début si les cases vides sont derrière), mot complet → première case vide du
+    mot incomplet suivant, grille complète → le curseur reste ; saisie sur un mot déjà complet : case par case
+    (choix de Michel du 2026-12-09) ; ⌫ efface puis recule ; ‹ › et Tab mot précédent ou suivant ; flèches (d'abord changement de
     sens). Grille remplie : SHA-256 des lignes comparé à `solutionHash`, « Bravo, la grille est juste ! » ou
     « Grille remplie, mais pas encore juste. » (aucune lecture de la solution) ; grille juste → `completedAt`.
   - Progression (choix de Michel du 2026-12-09) : gardée sur l'appareil à chaque saisie (`services/letterStore.ts`,
@@ -85,7 +87,8 @@ Toute évolution s'y reporte.
     définitions à droite (`ClueList.vue`) ; étroit, barre de la définition courante (toucher → toutes les
     définitions), ‹ ›, loupe quand les cases font moins de 30 px (cases de 34 px, la grille suit le curseur). Écran
     tactile : clavier de l'app QWERTZ, A–Z, ⇄ et ⌫ (`LetterKeyboard.vue`) ; clavier physique partout. Couleurs de la
-    grille : `--grid-*` de `theme.css`.
+    grille : `--grid-*` de `theme.css`. Taille de la grille indépendante des textes : barre de la définition de
+    hauteur fixe (deux lignes, puis « … »), messages flottant au-dessus de la grille (un toucher les masque).
 
 ## Versions
 

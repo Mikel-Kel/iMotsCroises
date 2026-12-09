@@ -50,7 +50,10 @@ import PageViewer from "./PageViewer.vue";
 
    The grid fits the screen; when its cells are smaller than
    30 px, the magnifier enlarges them and the grid scrolls to
-   keep the cursor in view.
+   keep the cursor in view. Its size never depends on the
+   texts: the clue bar has a fixed height (two lines of clue,
+   the whole clue in « Définitions »), and the messages float
+   above the grid (a touch hides them).
 
    « Aide » (clue bar, or top of the clues panel): verify or
    reveal the cell, the word or the grid, or see the page of
@@ -130,6 +133,14 @@ const resultText =
       ? "Bravo, la grille est juste !"
       : `Grille complète, avec ${count} ${count === 1 ? "case révélée" : "cases révélées"}.`;
   });
+
+/* Final message hidden by a touch, shown again when it changes. */
+const resultHidden =
+  ref(false);
+
+watch(resultText, () => {
+  resultHidden.value = false;
+});
 
 function checkText(
   checked: number,
@@ -350,34 +361,43 @@ onBeforeUnmount(() => {
     :style="{ '--clues-width': `${CLUES_PANEL_WIDTH}px` }"
   >
     <div class="play">
-      <p
-        v-if="game.result.value"
-        class="result"
-        :class="game.result.value"
-        role="status"
-      >
-        {{ resultText }}
-      </p>
+      <div class="grid-frame">
+        <div
+          ref="gridArea"
+          class="grid-area"
+          :class="{ zoomed: zoomed && canZoom }"
+        >
+          <CrosswordGrid
+            :crossword="crossword"
+            :game="game"
+            :cell-size="cellSize"
+          />
+        </div>
 
-      <p
-        v-if="notice"
-        class="notice"
-        :class="notice.tone"
-        role="status"
-      >
-        {{ notice.text }}
-      </p>
+        <div
+          v-if="(game.result.value && !resultHidden) || notice"
+          class="messages"
+        >
+          <p
+            v-if="game.result.value && !resultHidden"
+            class="message result"
+            :class="game.result.value"
+            role="status"
+            @click="resultHidden = true"
+          >
+            {{ resultText }}
+          </p>
 
-      <div
-        ref="gridArea"
-        class="grid-area"
-        :class="{ zoomed: zoomed && canZoom }"
-      >
-        <CrosswordGrid
-          :crossword="crossword"
-          :game="game"
-          :cell-size="cellSize"
-        />
+          <p
+            v-if="notice"
+            class="message"
+            :class="notice.tone"
+            role="status"
+            @click="notice = null"
+          >
+            {{ notice.text }}
+          </p>
+        </div>
       </div>
 
       <div
@@ -410,7 +430,7 @@ onBeforeUnmount(() => {
           @click="cluesOpen = true"
         >
           <span class="clue-label">{{ clueLabel }}</span>
-          {{ clueText }}
+          <span class="clue-body">{{ clueText }}</span>
         </button>
 
         <button
@@ -521,47 +541,65 @@ onBeforeUnmount(() => {
   flex-direction: column;
 }
 
-.result {
-  flex: none;
+/* Grid and the messages floating above it. */
+.grid-frame {
+  position: relative;
 
+  flex: 1;
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.messages {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 1;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  width: max-content;
+  max-width: calc(100% - 2 * var(--gutter));
+
+  transform: translateX(-50%);
+}
+
+.message {
   margin: 0;
-  padding: 8px var(--gutter);
+  padding: 6px 14px;
 
-  font-weight: 600;
-  text-align: center;
-}
+  border: 1px solid var(--border);
+  border-radius: 999px;
 
-.result.correct {
-  background: var(--surface-soft);
-  color: var(--positive);
-}
-
-.result.wrong {
-  background: var(--surface-soft);
-  color: var(--warning);
-}
-
-.notice {
-  flex: none;
-
-  margin: 0;
-  padding: 6px var(--gutter);
-
-  background: var(--surface-soft);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
 
   font-size: var(--font-size-sm);
   text-align: center;
+
+  cursor: pointer;
 }
 
-.notice.positive {
+.message.result {
+  font-weight: 600;
+}
+
+.message.correct,
+.message.positive {
   color: var(--positive);
 }
 
-.notice.warning {
+.message.wrong,
+.message.warning {
   color: var(--warning);
 }
 
-.notice.negative {
+.message.negative {
   color: var(--negative);
 }
 
@@ -592,7 +630,8 @@ onBeforeUnmount(() => {
   align-items: stretch;
   gap: 4px;
 
-  min-height: 56px;
+  /* Fixed: the grid keeps its size whatever the length of the clue. */
+  height: 72px;
   padding: 4px;
 
   border-top: 1px solid var(--border);
@@ -644,7 +683,19 @@ onBeforeUnmount(() => {
   line-height: 1.3;
   text-align: left;
 
+  overflow: hidden;
+
   cursor: pointer;
+}
+
+/* Two lines at most, the end replaced by « … ». */
+.clue-body {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+
+  overflow: hidden;
 }
 
 .clue-label {

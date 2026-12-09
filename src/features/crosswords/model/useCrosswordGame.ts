@@ -40,9 +40,12 @@ import { useProgressSync } from "@/features/crosswords/services/progressSync";
    revealed cells can no longer be changed.
 
    Moves: a cell touched again switches direction; a letter
-   goes to the next cell of the word, erasing goes back; an
-   arrow across the current direction first switches
-   direction, then moves to the next open cell.
+   goes to the next empty cell of the word (from the start of
+   the word when the empty cells are behind); once the word is
+   complete, to the first empty cell of the next incomplete
+   word. Typing over a complete word goes cell by cell. Erasing
+   goes back; an arrow across the current direction first
+   switches direction, then moves to the next open cell.
 ========================= */
 
 export type CheckResult = "correct" | "wrong";
@@ -248,13 +251,66 @@ export function useCrosswordGame(
       return;
     }
 
-    setLetter(cursor.value, value);
+    const cell =
+      cursor.value;
+
+    const wasEmpty =
+      isEmpty(cell);
+
+    setLetter(cell, value);
+
+    const word =
+      currentWord.value;
+
+    if (!word) {
+      return;
+    }
+
+    const index =
+      word.cells.findIndex(other => sameCell(other, cell));
+
+    const emptyCell =
+      word.cells.slice(index + 1).find(isEmpty) ?? word.cells.find(isEmpty);
+
+    if (emptyCell) {
+      cursor.value = emptyCell;
+      return;
+    }
 
     const next =
-      neighbourInWord(1);
+      wasEmpty ? null : neighbourInWord(1);
 
     if (next) {
       cursor.value = next;
+    } else {
+      nextIncompleteWord(word);
+    }
+  }
+
+  function isEmpty(
+    cell: CellPosition
+  ): boolean {
+    return letters.value[cell.row][cell.column] === EMPTY;
+  }
+
+  /* First empty cell of the next word with one; the grid complete: the cursor stays. */
+  function nextIncompleteWord(
+    word: Word
+  ) {
+    const count =
+      map.words.length;
+
+    const start =
+      map.words.indexOf(word);
+
+    for (let step = 1; step < count; step++) {
+      const candidate =
+        map.words[(start + step) % count];
+
+      if (candidate.cells.some(isEmpty)) {
+        selectWord(candidate);
+        return;
+      }
     }
   }
 
