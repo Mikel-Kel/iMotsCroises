@@ -89,7 +89,7 @@ Toute évolution s'y reporte.
   - Écran (`components/PuzzleBoard.vue`, choix de Michel du 2026-12-08) : large (≥ 900 px) grille et toutes les
     définitions à droite (`ClueList.vue`) ; étroit, barre de la définition courante (toucher → toutes les
     définitions), ‹ ›, loupe quand les cases font moins de 30 px (cases de 34 px, la grille suit le curseur). Écran
-    tactile : clavier de l'app QWERTZ, A–Z, ⇄ et ⌫ (`LetterKeyboard.vue`) ; clavier physique partout. Couleurs de la
+    tactile : clavier de l'app QWERTZ, A–Z, ⇄ et ⌫ (`LetterKeyboard.vue`), en large ‹ › de chaque côté d'un clavier plus bas (touches de 34 px, au profit de la grille) ; clavier physique partout. Couleurs de la
     grille : `--grid-*` de `theme.css`. Taille de la grille indépendante des textes : barre de la définition de
     hauteur fixe (deux lignes, puis « … »), messages flottant au-dessus de la grille (un toucher les masque).
 

@@ -429,9 +429,11 @@ onBeforeUnmount(() => {
 
       <LetterKeyboard
         v-if="touchScreen"
+        :navigation="wide"
         @input="game.input"
         @erase="game.erase"
         @toggle="game.toggleDirection"
+        @step="game.stepWord"
       />
     </div>
 

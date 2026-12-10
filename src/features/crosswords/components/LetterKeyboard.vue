@@ -5,14 +5,22 @@
    Swiss QWERTZ layout, letters A–Z only: no autocorrection,
    no accents, and the grid stays visible. Shown on touch
    screens (iPhone, iPad); a physical keyboard works as well.
-   ⇄ switches the direction, ⌫ erases.
+   ⇄ switches the direction, ⌫ erases. With navigation (wide
+   screen, where the clue bar and its ‹ › are not shown), ‹ and
+   › on both sides of the keys go to the previous and next word,
+   and the keys are smaller: more room for the grid.
 ========================= */
+
+defineProps<{
+  navigation: boolean;
+}>();
 
 const emit =
   defineEmits<{
     input: [letter: string];
     erase: [];
     toggle: [];
+    step: [delta: 1 | -1];
   }>();
 
 const ROWS = [
@@ -25,51 +33,74 @@ const ROWS = [
 <template>
   <div
     class="keyboard"
+    :class="{ compact: navigation }"
     role="group"
     aria-label="Clavier"
   >
-    <div
-      v-for="(row, index) in ROWS"
-      :key="row"
-      class="row"
+    <button
+      v-if="navigation"
+      type="button"
+      class="step"
+      aria-label="Mot précédent"
+      @click="emit('step', -1)"
     >
-      <button
-        v-if="index === 2"
-        type="button"
-        class="key wide"
-        aria-label="Changer de sens"
-        @click="emit('toggle')"
-      >
-        ⇄
-      </button>
+      ‹
+    </button>
 
-      <button
-        v-for="letter in row"
-        :key="letter"
-        type="button"
-        class="key"
-        @click="emit('input', letter)"
+    <div class="keys">
+      <div
+        v-for="(row, index) in ROWS"
+        :key="row"
+        class="row"
       >
-        {{ letter }}
-      </button>
+        <button
+          v-if="index === 2"
+          type="button"
+          class="key wide"
+          aria-label="Changer de sens"
+          @click="emit('toggle')"
+        >
+          ⇄
+        </button>
 
-      <button
-        v-if="index === 2"
-        type="button"
-        class="key wide"
-        aria-label="Effacer"
-        @click="emit('erase')"
-      >
-        ⌫
-      </button>
+        <button
+          v-for="letter in row"
+          :key="letter"
+          type="button"
+          class="key"
+          @click="emit('input', letter)"
+        >
+          {{ letter }}
+        </button>
+
+        <button
+          v-if="index === 2"
+          type="button"
+          class="key wide"
+          aria-label="Effacer"
+          @click="emit('erase')"
+        >
+          ⌫
+        </button>
+      </div>
     </div>
+
+    <button
+      v-if="navigation"
+      type="button"
+      class="step"
+      aria-label="Mot suivant"
+      @click="emit('step', 1)"
+    >
+      ›
+    </button>
   </div>
 </template>
 
 <style scoped>
 .keyboard {
   display: flex;
-  flex-direction: column;
+  align-items: stretch;
   gap: 8px;
 
   padding: 8px 4px calc(var(--safe-bottom) + 8px);
@@ -79,6 +110,37 @@ const ROWS = [
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
+}
+
+.keys {
+  flex: 1;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ‹ and ›: full height of the keyboard, easy to reach with the thumbs. */
+.step {
+  flex: none;
+
+  width: 72px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: var(--btn-secondary-bg);
+  color: var(--primary);
+  box-shadow: 0 1px 0 var(--border-strong);
+
+  font-size: 2rem;
+
+  cursor: pointer;
+}
+
+.step:active {
+  background: var(--border);
 }
 
 .row {
@@ -104,6 +166,29 @@ const ROWS = [
   font-size: 1.2rem;
 
   cursor: pointer;
+}
+
+/* Wide screen: lower keys, the grid gets the height saved. */
+.compact {
+  gap: 6px;
+
+  padding: 5px 4px calc(var(--safe-bottom) + 5px);
+}
+
+.compact .keys {
+  gap: 5px;
+}
+
+.compact .key {
+  height: 34px;
+
+  font-size: 1.05rem;
+}
+
+.compact .step {
+  width: 60px;
+
+  font-size: 1.7rem;
 }
 
 .key.wide {
