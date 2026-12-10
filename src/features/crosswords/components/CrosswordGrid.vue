@@ -9,12 +9,15 @@ import { lineLabel } from "@/features/crosswords/model/words";
 
 import { EMPTY } from "@/features/crosswords/services/letterStore";
 
+import { crosswordSettings } from "@/features/crosswords/services/settings";
+
 /* =========================
    Grid
 
    As printed in the newspaper: column numbers on top, row
    letters on the left, grey cells numbered 1…N for the
-   mystery word. The current word is highlighted, the cursor
+   mystery word (unless the mystery word is turned off in
+   « Réglages »: plain cells). The current word is highlighted, the cursor
    cell more strongly; wrong letters (« Vérifier ») in red,
    revealed cells with a corner mark. Cell size given by the parent (fit to
    the screen, or enlarged by the magnifier).
@@ -29,7 +32,9 @@ const props =
 
 const mysteryNumbers =
   computed(() =>
-    new Map(props.crossword.mysteryCells.map((cell, index) => [`${cell.row}:${cell.column}`, index + 1]))
+    crosswordSettings.value.mysteryWord
+      ? new Map(props.crossword.mysteryCells.map((cell, index) => [`${cell.row}:${cell.column}`, index + 1]))
+      : new Map<string, number>()
   );
 
 function mysteryNumber(

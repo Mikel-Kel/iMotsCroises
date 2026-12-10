@@ -13,11 +13,6 @@ import type { Crossword } from "@/features/crosswords/contracts/crossword";
 import { log } from "@/core/utils/logger";
 
 import {
-  dayTitle,
-  zurichToday,
-} from "@/features/crosswords/format";
-
-import {
   useCrosswordGame,
   type HelpAction,
   type HelpScope,
@@ -34,7 +29,6 @@ import ClueList from "./ClueList.vue";
 import CrosswordGrid from "./CrosswordGrid.vue";
 import HelpMenu from "./HelpMenu.vue";
 import LetterKeyboard from "./LetterKeyboard.vue";
-import PageViewer from "./PageViewer.vue";
 
 /* =========================
    Game screen
@@ -55,12 +49,11 @@ import PageViewer from "./PageViewer.vue";
    the whole clue in « Définitions »), and the messages float
    above the grid (a touch hides them).
 
-   « Aide » (clue bar, or top of the clues panel): verify or
-   reveal the cell, the word or the grid, or see the page of
-   the newspaper, from the day after the issue
-   (solutionAvailable). The solution is read at the
-   first action (solutionData.ts); the outcome shows above the
-   grid until the cursor moves.
+   💡 (clue bar, or top of the clues panel): verify the cell,
+   the word or the grid, reveal the cell or the word, from the
+   day after the issue (solutionAvailable). The solution is
+   read at the first action (solutionData.ts); the outcome
+   shows above the grid until the cursor moves.
 ========================= */
 
 const props =
@@ -106,17 +99,6 @@ const helpOpen =
 const helpBusy =
   ref(false);
 
-const pageOpen =
-  ref(false);
-
-const pageTitle =
-  computed(() => `Page du ${dayTitle(props.crossword.date, zurichToday()).toLowerCase()}`);
-
-function openPage() {
-  helpOpen.value = false;
-  pageOpen.value = true;
-}
-
 const notice =
   ref<{ tone: "positive" | "warning" | "negative"; text: string } | null>(null);
 
@@ -161,10 +143,6 @@ async function help(
   action: HelpAction,
   scope: HelpScope
 ) {
-  if (action === "reveal" && scope === "grid" && !window.confirm("Révéler toute la grille ?")) {
-    return;
-  }
-
   helpBusy.value = true;
   notice.value = null;
 
@@ -191,8 +169,6 @@ async function help(
     } else {
       game.reveal(scope, solution.rows);
     }
-
-    helpOpen.value = false;
 
   } catch (err) {
     log.warn("[Crosswords] solution not read", err);
@@ -290,7 +266,7 @@ watch(
 function onKeydown(
   event: KeyboardEvent
 ) {
-  if (cluesOpen.value || helpOpen.value || pageOpen.value || event.metaKey || event.ctrlKey || event.altKey) {
+  if (cluesOpen.value || helpOpen.value || event.metaKey || event.ctrlKey || event.altKey) {
     return;
   }
 
@@ -442,13 +418,13 @@ onBeforeUnmount(() => {
           ›
         </button>
 
-        <button
-          type="button"
-          class="bar-button help"
-          @click="helpOpen = true"
-        >
-          Aide
-        </button>
+        <HelpMenu
+          v-model:open="helpOpen"
+          :available="solutionAvailable"
+          :busy="helpBusy"
+          placement="above"
+          @action="help"
+        />
       </div>
 
       <LetterKeyboard
@@ -464,13 +440,13 @@ onBeforeUnmount(() => {
       class="clues-panel"
     >
       <div class="panel-bar">
-        <button
-          type="button"
-          class="button"
-          @click="helpOpen = true"
-        >
-          Vérifier ou révéler…
-        </button>
+        <HelpMenu
+          v-model:open="helpOpen"
+          :available="solutionAvailable"
+          :busy="helpBusy"
+          placement="below"
+          @action="help"
+        />
       </div>
 
       <ClueList
@@ -506,22 +482,6 @@ onBeforeUnmount(() => {
         />
       </div>
     </div>
-
-    <HelpMenu
-      v-if="helpOpen"
-      :available="solutionAvailable"
-      :busy="helpBusy"
-      @action="help"
-      @page="openPage"
-      @close="helpOpen = false"
-    />
-
-    <PageViewer
-      v-if="pageOpen"
-      :page="crossword.page"
-      :title="pageTitle"
-      @close="pageOpen = false"
-    />
   </div>
 </template>
 
@@ -655,14 +615,6 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.bar-button.help {
-  width: auto;
-  padding: 0 8px;
-
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-}
-
 .bar-button.active {
   background: var(--primary-soft);
 }
@@ -706,13 +658,17 @@ onBeforeUnmount(() => {
   font-weight: 600;
 }
 
-/* « Vérifier ou révéler… » stays on top of the clues. */
+/* 💡 stays on top of the clues. */
 .panel-bar {
   position: sticky;
   top: 0;
   z-index: 1;
 
-  padding: 10px var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  padding: 6px var(--gutter);
 
   border-bottom: 1px solid var(--border);
 

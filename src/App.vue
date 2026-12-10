@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import {
+  computed,
+  ref,
+} from "vue";
 
 import appIcon from "@/assets/icons/app.png";
 
 import AppUnavailable from "@/core/components/AppUnavailable.vue";
+import SettingsSheet from "@/core/components/SettingsSheet.vue";
 
 import { maintenance } from "@/core/services/appStatus/appStatusGuard";
 
@@ -22,6 +26,7 @@ import {
 } from "@/core/services/version/versionGuard";
 
 import CrosswordsModule from "@/features/crosswords/CrosswordsModule.vue";
+import CrosswordsSettings from "@/features/crosswords/components/CrosswordsSettings.vue";
 
 import {
   crosswordIndex,
@@ -43,7 +48,8 @@ import {
 /* =========================
    App frame
 
-   Header (« Gaming », version, « Actualiser »), status
+   Header (« Gaming », version, « Actualiser », ⚙︎ for
+   « Réglages », one section per game), status
    banner (connection, maintenance, reading error), new
    version banner (« Recharger », « Plus tard »), then the
    crosswords. A home screen comes with a second game.
@@ -128,6 +134,9 @@ const title =
 
 const version =
   __APP_VERSION__;
+
+const settingsOpen =
+  ref(false);
 </script>
 
 <template>
@@ -170,6 +179,15 @@ const version =
       >
         {{ indexLoading ? "Chargement…" : "Actualiser" }}
       </button>
+
+      <button
+        type="button"
+        class="button settings"
+        aria-label="Réglages"
+        @click="settingsOpen = true"
+      >
+        ⚙︎
+      </button>
     </header>
 
     <p
@@ -208,6 +226,13 @@ const version =
     </div>
 
     <CrosswordsModule />
+
+    <SettingsSheet
+      v-if="settingsOpen"
+      @close="settingsOpen = false"
+    >
+      <CrosswordsSettings />
+    </SettingsSheet>
   </div>
 
   <p
@@ -265,7 +290,15 @@ const version =
   padding: 0 14px;
 }
 
-/* Title on the left, next to the icon; « Actualiser » pushed to the right. */
+.settings {
+  flex: none;
+
+  padding: 0 10px;
+
+  font-size: 1.3rem;
+}
+
+/* Title on the left, next to the icon; « Actualiser » and ⚙︎ pushed to the right. */
 .title {
   flex: 1;
   min-width: 0;

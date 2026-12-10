@@ -1,150 +1,241 @@
 <script setup lang="ts">
+import { ref } from "vue";
+
 import type {
   HelpAction,
   HelpScope,
 } from "@/features/crosswords/model/useCrosswordGame";
 
 /* =========================
-   « Vérifier » and « Révéler »
+   Help (💡)
 
-   Panel at the bottom of the screen: the cell, the word or the
-   whole grid, and the page of the newspaper (which prints the
-   solution). Only from the day after the issue
-   (solutionAvailable, docs/games-contract.md §4.7); before
-   that, the buttons are disabled and the panel says why.
+   A bulb opening a small drop-down menu: verify the cell, the
+   word or the grid, reveal the cell or the word. Only from the
+   day after the issue (solutionAvailable,
+   docs/games-contract.md §4.7); before that, the entries are
+   disabled and the menu says why. The menu opens above the
+   bulb (clue bar, at the bottom of the screen) or below it
+   (top of the clues panel); a touch outside closes it.
 ========================= */
 
-defineProps<{
-  available: boolean;
-  busy: boolean;
-}>();
+const props =
+  defineProps<{
+    available: boolean;
+    busy: boolean;
+    placement: "above" | "below";
+  }>();
 
 const emit =
   defineEmits<{
     action: [action: HelpAction, scope: HelpScope];
-    page: [];
-    close: [];
   }>();
 
-const SCOPES: { scope: HelpScope; label: string }[] = [
-  { scope: "cell", label: "La case" },
-  { scope: "word", label: "Le mot" },
-  { scope: "grid", label: "La grille" },
+/* Open state, read by the parent to leave the keyboard alone. */
+const open =
+  defineModel<boolean>("open", { default: false });
+
+const ENTRIES: { action: HelpAction; scope: HelpScope; label: string }[][] = [
+  [
+    { action: "check", scope: "cell", label: "Vérifier la case" },
+    { action: "check", scope: "word", label: "Vérifier le mot" },
+    { action: "check", scope: "grid", label: "Vérifier la grille" },
+  ],
+  [
+    { action: "reveal", scope: "cell", label: "Révéler la case" },
+    { action: "reveal", scope: "word", label: "Révéler le mot" },
+  ],
 ];
 
-const ACTIONS: { action: HelpAction; title: string }[] = [
-  { action: "check", title: "Vérifier" },
-  { action: "reveal", title: "Révéler" },
-];
+const menuId =
+  `help-menu-${Math.random().toString(36).slice(2)}`;
+
+const lastFocus =
+  ref<HTMLElement | null>(null);
+
+function toggle(
+  event: MouseEvent
+) {
+  lastFocus.value = event.currentTarget as HTMLElement;
+  open.value = !open.value;
+}
+
+function choose(
+  action: HelpAction,
+  scope: HelpScope
+) {
+  open.value = false;
+  emit("action", action, scope);
+}
+
+function onKeydown(
+  event: KeyboardEvent
+) {
+  if (event.key === "Escape") {
+    open.value = false;
+    lastFocus.value?.focus();
+  }
+}
 </script>
 
 <template>
   <div
-    class="backdrop"
-    @click.self="emit('close')"
+    class="help"
+    @keydown="onKeydown"
   >
-    <div
-      class="panel"
-      role="dialog"
-      aria-modal="true"
+    <button
+      type="button"
+      class="bulb"
+      :class="{ active: open }"
       aria-label="Aide"
+      aria-haspopup="menu"
+      :aria-expanded="open"
+      :aria-controls="menuId"
+      :disabled="props.busy"
+      @click="toggle"
+    >
+      💡
+    </button>
+
+    <div
+      v-if="open"
+      class="backdrop"
+      @click="open = false"
+    />
+
+    <div
+      v-if="open"
+      :id="menuId"
+      class="menu"
+      :class="placement"
+      role="menu"
     >
       <p
         v-if="!available"
         class="note"
       >
-        La solution n'est publiée que le lendemain de la parution : vérifier, révéler et voir la page seront possibles demain.
+        Possible dès demain, une fois la solution publiée.
       </p>
 
-      <section
-        v-for="entry in ACTIONS"
-        :key="entry.action"
+      <div
+        v-for="(group, index) in ENTRIES"
+        :key="index"
         class="group"
       >
-        <h2>{{ entry.title }}</h2>
-
-        <div class="choices">
-          <button
-            v-for="choice in SCOPES"
-            :key="choice.scope"
-            type="button"
-            class="button"
-            :disabled="!available || busy"
-            @click="emit('action', entry.action, choice.scope)"
-          >
-            {{ choice.label }}
-          </button>
-        </div>
-      </section>
-
-      <button
-        type="button"
-        class="button"
-        :disabled="!available"
-        @click="emit('page')"
-      >
-        Page du journal
-      </button>
-
-      <button
-        type="button"
-        class="button close"
-        @click="emit('close')"
-      >
-        Fermer
-      </button>
+        <button
+          v-for="entry in group"
+          :key="`${entry.action}-${entry.scope}`"
+          type="button"
+          class="entry"
+          role="menuitem"
+          :disabled="!available || busy"
+          @click="choose(entry.action, entry.scope)"
+        >
+          {{ entry.label }}
+        </button>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
+.help {
+  position: relative;
+
+  display: flex;
+}
+
+.bulb {
+  flex: none;
+
+  width: 40px;
+  min-height: 40px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: transparent;
+
+  font-size: 1.4rem;
+
+  cursor: pointer;
+}
+
+.bulb.active {
+  background: var(--primary-soft);
+}
+
+.bulb:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Transparent: catches the touch outside the menu. */
 .backdrop {
   position: fixed;
   inset: 0;
-  z-index: 2000;
-
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-
-  background: rgb(0 0 0 / 0.3);
+  z-index: 1999;
 }
 
-.panel {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.menu {
+  position: absolute;
+  right: 0;
+  z-index: 2000;
 
-  width: 100%;
-  max-width: 480px;
-  padding: 16px var(--gutter) calc(var(--safe-bottom) + 16px);
+  width: max-content;
+  min-width: 200px;
+  max-width: calc(100vw - 2 * var(--gutter));
+  padding: 4px 0;
 
-  border-radius: 16px 16px 0 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
 
   background: var(--surface);
   box-shadow: var(--shadow-lg);
 }
 
+.menu.above {
+  bottom: calc(100% + 6px);
+}
+
+.menu.below {
+  top: calc(100% + 6px);
+}
+
 .note {
   margin: 0;
+  padding: 6px 14px;
 
   color: var(--text-soft);
   font-size: var(--font-size-sm);
 }
 
-.group h2 {
-  margin: 0 0 6px;
+.group + .group {
+  border-top: 1px solid var(--border);
+}
+
+.entry {
+  display: block;
+
+  width: 100%;
+  padding: 10px 14px;
+
+  border: none;
+
+  background: transparent;
+  color: var(--text);
 
   font-size: var(--font-size-md);
+  text-align: left;
+
+  cursor: pointer;
 }
 
-.choices {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+.entry:disabled {
+  color: var(--text-soft);
+  cursor: default;
 }
 
-.close {
-  align-self: center;
+.entry:not(:disabled):hover {
+  background: var(--primary-soft);
 }
 </style>
