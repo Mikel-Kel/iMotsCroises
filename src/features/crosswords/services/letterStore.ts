@@ -163,3 +163,33 @@ export function saveLocalProgress(
     pending: progress.pending,
   });
 }
+
+/*
+  State of a puzzle for the list, from the copy of the device:
+  nothing entered, started, filled but not right, or right
+  (completedAt, revealed cells included).
+*/
+export type ProgressStatus = "new" | "started" | "filled" | "solved";
+
+export function progressStatus(
+  player: string,
+  id: string
+): ProgressStatus {
+  return readStored(lettersName(player, id), raw => {
+    const object =
+      asObject(raw);
+
+    if (asString(object?.completedAt)) {
+      return "solved";
+    }
+
+    const cells =
+      asArray(object?.letters).map(row => asString(row)).join("");
+
+    if (!/[A-Z]/.test(cells)) {
+      return "new";
+    }
+
+    return cells.includes(EMPTY) ? "started" : "filled";
+  }) ?? "new";
+}

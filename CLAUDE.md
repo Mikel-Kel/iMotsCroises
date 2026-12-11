@@ -56,7 +56,10 @@ Toute évolution s'y reporte.
     `services/crosswordIndexData.ts`), lu à la connexion, au retour au premier plan et sur « Actualiser », copie
     gardée (`crosswords.index`). Dans l'ordre du Mac : date (« Jeudi 3 décembre », année si ce n'est pas l'année en
     cours, `format.ts`), taille, « Solution disponible », « Solution demain » (jour de parution, heure de Zurich) ou
-    « Solution bientôt » (jour passé, publication de 02:00 pas encore faite).
+    « Solution bientôt » (jour passé, publication de 02:00 pas encore faite). État du joueur d'après la copie de
+    l'appareil (`progressStatus` de `letterStore.ts`) : « En cours », « Terminée » (remplie, pas juste) ou « Terminée
+    sans erreur » ; couleur du texte de la solution (choix de Michel du 2026-12-11) : grisé si juste, noir si remplie,
+    rouge le jour de parution, vert si la solution est disponible.
   - Grille : `games/crosswords/<id>.json` (lecteur `contracts/crossword.ts`, `services/puzzleData.ts`), copie gardée
     montrée d'abord (`crosswords.puzzle.<id>`), puis relue dans le magasin. Copies et lettres des grilles absentes de
     l'index retirées à chaque lecture de l'index.

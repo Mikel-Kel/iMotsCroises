@@ -4,6 +4,7 @@ import {
   onBeforeUnmount,
   onMounted,
   ref,
+  watch,
 } from "vue";
 
 import type { CrosswordEntry } from "@/features/crosswords/contracts/crosswordIndex";
@@ -19,7 +20,17 @@ import {
   indexMissing,
 } from "@/features/crosswords/services/crosswordIndexData";
 
-import { openPuzzle } from "@/features/crosswords/services/navigation";
+import {
+  progressStatus,
+  type ProgressStatus,
+} from "@/features/crosswords/services/letterStore";
+
+import {
+  openedPuzzleId,
+  openPuzzle,
+} from "@/features/crosswords/services/navigation";
+
+import { player } from "@/features/crosswords/services/player";
 
 /* =========================
    List of the crosswords
@@ -28,17 +39,36 @@ import { openPuzzle } from "@/features/crosswords/services/navigation";
    Mac (most recent first): issue date, size, and when the
    solution can be read (docs/games-contract.md §4.7: never on
    the issue day, Zurich time). Touching a puzzle opens it.
+
+   State of each puzzle for the player, from the copy of the
+   device (letterStore.ts): « En cours », « Terminée » (filled,
+   not right) or « Terminée sans erreur ». The solution text
+   takes its colour from it: grey when right, black when
+   filled, red on the issue day, green when the solution is
+   available, soft otherwise. Read again when a puzzle is
+   closed and when the app comes back to the foreground.
 ========================= */
 
 /* Refreshed when the app comes back to the foreground. */
 const today =
   ref(zurichToday());
 
+/* Bumped to read the states again. */
+const statesRead =
+  ref(0);
+
 function updateToday() {
   if (document.visibilityState === "visible") {
     today.value = zurichToday();
+    statesRead.value += 1;
   }
 }
+
+watch(openedPuzzleId, id => {
+  if (!id) {
+    statesRead.value += 1;
+  }
+});
 
 onMounted(() => document.addEventListener("visibilitychange", updateToday));
 
@@ -58,6 +88,46 @@ function solutionText(
 
 const puzzles =
   computed(() => crosswordIndex.value?.puzzles ?? []);
+
+const states =
+  computed(() => {
+    void statesRead.value;
+
+    const current =
+      player.value;
+
+    return new Map<string, ProgressStatus>(
+      puzzles.value.map(entry => [entry.id, current ? progressStatus(current, entry.id) : "new"])
+    );
+  });
+
+const STATE_TEXT: Record<ProgressStatus, string> = {
+  new: "",
+  started: "En cours",
+  filled: "Terminée",
+  solved: "Terminée sans erreur",
+};
+
+function solutionTone(
+  entry: CrosswordEntry
+): string {
+  const state =
+    states.value.get(entry.id);
+
+  if (state === "solved") {
+    return "solved";
+  }
+
+  if (state === "filled") {
+    return "filled";
+  }
+
+  if (entry.date >= today.value) {
+    return "today";
+  }
+
+  return entry.solutionAvailable ? "available" : "";
+}
 </script>
 
 <template>
@@ -76,7 +146,15 @@ const puzzles =
           @click="openPuzzle(entry.id)"
         >
           <div class="day">
-            {{ dayTitle(entry.date, today) }}
+            <span>{{ dayTitle(entry.date, today) }}</span>
+
+            <span
+              v-if="STATE_TEXT[states.get(entry.id) ?? 'new']"
+              class="state-badge"
+              :class="states.get(entry.id)"
+            >
+              {{ STATE_TEXT[states.get(entry.id) ?? "new"] }}
+            </span>
           </div>
 
           <div class="details">
@@ -84,7 +162,7 @@ const puzzles =
 
             <span
               class="solution"
-              :class="{ available: entry.solutionAvailable }"
+              :class="solutionTone(entry)"
             >
               {{ solutionText(entry) }}
             </span>
@@ -160,7 +238,36 @@ li + li {
 }
 
 .day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+
   font-weight: 600;
+}
+
+.state-badge {
+  flex: none;
+
+  padding: 2px 10px;
+
+  border-radius: 999px;
+
+  background: var(--primary-soft);
+  color: var(--primary);
+
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.state-badge.filled {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.state-badge.solved {
+  background: var(--surface-soft);
+  color: var(--text-soft);
 }
 
 .details {
@@ -174,6 +281,18 @@ li + li {
 
 .solution.available {
   color: var(--positive);
+}
+
+.solution.today {
+  color: var(--negative);
+}
+
+.solution.filled {
+  color: var(--text);
+}
+
+.solution.solved {
+  color: var(--text-muted);
 }
 
 .state {
