@@ -46,8 +46,13 @@
   --grid-mystery: #cdc5b4;
   --grid-word: #dbeafe;
   --grid-cursor: #93c5fd;
-  --grid-wrong: #b91c1c;
-  --grid-wrong-bg: #fecaca;
+  /* Wrong letters, colour chosen in « Réglages »: letter, then light cell. */
+  --grid-wrong-red: #b91c1c;
+  --grid-wrong-red-bg: #fecaca;
+  --grid-wrong-orange: #c2410c;
+  --grid-wrong-orange-bg: #fed7aa;
+  --grid-wrong-violet: #6d28d9;
+  --grid-wrong-violet-bg: #ddd6fe;
   --grid-revealed: #1e40af;
 
 
@@ -102,8 +107,12 @@
     --grid-mystery: #475569;
     --grid-word: #1e3a8a;
     --grid-cursor: #2563eb;
-    --grid-wrong: #fca5a5;
-    --grid-wrong-bg: #7f1d1d;
+    --grid-wrong-red: #fca5a5;
+    --grid-wrong-red-bg: #7f1d1d;
+    --grid-wrong-orange: #fdba74;
+    --grid-wrong-orange-bg: #7c2d12;
+    --grid-wrong-violet: #c4b5fd;
+    --grid-wrong-violet-bg: #4c1d95;
     --grid-revealed: #93c5fd;
 
   }

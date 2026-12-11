@@ -21,6 +21,11 @@ import {
 import { lineLabel } from "@/features/crosswords/model/words";
 
 import {
+  cellShare,
+  crosswordSettings,
+} from "@/features/crosswords/services/settings";
+
+import {
   loadSolution,
   SolutionMissingError,
 } from "@/features/crosswords/services/solutionData";
@@ -42,7 +47,8 @@ import LetterKeyboard from "./LetterKeyboard.vue";
    word, with Shift the previous one), Enter (next word),
    space (direction).
 
-   The grid fits the screen; when its cells are smaller than
+   The grid fits the screen (less with a small letter size,
+   « Réglages »); when its cells are smaller than
    30 px, the magnifier enlarges them and the grid scrolls to
    keep the cursor in view. Its size never depends on the
    texts: the clue bar has a fixed height (two lines of clue,
@@ -214,11 +220,12 @@ const fitCell =
 const canZoom =
   computed(() => fitCell.value < ZOOM_THRESHOLD);
 
+/* The letter size of « Réglages » shrinks the cells (cellShare). */
 const cellSize =
   computed(() =>
     zoomed.value && canZoom.value
       ? ZOOMED_CELL
-      : fitCell.value
+      : Math.max(MIN_CELL, Math.floor(fitCell.value * cellShare(crosswordSettings.value)))
   );
 
 const clueLabel =

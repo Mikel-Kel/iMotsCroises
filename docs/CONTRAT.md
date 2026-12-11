@@ -85,7 +85,7 @@ Faits au Mac à la lecture du PDF (contrat d'échange §3) :
 | D14 | Récupération automatique ? | Chrome piloté par AppleScript (comme Card24) clique « Télécharger l'édition complète en PDF » ; l'édition passe par le dossier surveillé, `mots-publish` en extrait la page (2026-12-09) | **Décidé** |
 | D15 | Quand ? | À 02:00 seulement (agent `releaseGames`), sauf le dimanche, édition du jour seulement ; une édition manquée se dépose à la main (2026-12-10) | **Décidé** |
 | D16 | Session e-Paper perdue (code par e-mail) ? | Signaler (`ERR` dans le journal Housekeeping), ne rien tenter ; reconnexion à la main. L'onglet e-Paper reste ouvert et connecté dans Chrome, jamais fermé (la fermeture perd la session) (2026-12-10) | **Décidé** |
-| D17 | Réglages ? | ⚙︎ dans l'en-tête, toujours visible, une section par jeu ; gardés sur l'appareil (non synchronisés). Premier réglage : jouer avec le mot mystère (oui par défaut ; non : ni cases grisées ni numéros) (2026-12-10) | **Décidé** |
+| D17 | Réglages ? | ⚙︎ dans l'en-tête, toujours visible, une section par jeu ; gardés sur l'appareil (non synchronisés). Réglages : jouer avec le mot mystère (oui par défaut ; non : ni cases grisées ni numéros) (2026-12-10) ; police, taille (une petite police réduit les cases) et graisse des lettres, style et couleur des cases en erreur (2026-12-11) | **Décidé** |
 
 ## 7. Risques
 

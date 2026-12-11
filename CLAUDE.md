@@ -81,11 +81,15 @@ Toute évolution s'y reporte.
     (lendemain). Solution
     lue à la première action (`contracts/crosswordSolution.ts`, `services/solutionData.ts`), gardée sur l'appareil
     (`crosswords.solution.<id>`, contrôlée par `solutionHash`, retirée avec la grille). Vérifier : lettres fausses
-    en rouge sur fond rouge clair jusqu'à leur changement (non gardées). Révéler : lettres écrites, cases marquées d'un coin et
+    selon les réglages (par défaut fond rouge clair) jusqu'à leur changement (non gardées). Révéler : lettres écrites, cases marquées d'un coin et
     verrouillées, gardées et synchronisées (`revealed` du fichier de progression) ; grille juste avec des cases
     révélées : « Grille complète, avec N cases révélées. ». Empreinte : `model/gridHash.ts`.
-  - Réglages (`components/CrosswordsSettings.vue`, `services/settings.ts`, `crosswords.settings`) : « Jouer avec le
-    mot mystère » (oui par défaut) ; non : ni cases grisées ni numéros 1…N, appliqué tout de suite à la grille ouverte.
+  - Réglages (`components/CrosswordsSettings.vue`, `services/settings.ts`, `crosswords.settings`, choix de Michel du
+    2026-12-11), appliqués tout de suite à la grille ouverte, avec un aperçu : « Jouer avec le mot mystère » (oui par
+    défaut ; non : ni cases grisées ni numéros 1…N) ; lettres de la grille : police de l'appareil (Système, Arrondie,
+    Journal, Machine à écrire, Manuscrite), taille (Petite 50 % de la case et cases réduites à 85 %, Moyenne 60 %,
+    Grande 70 %), graisse (Fine, Normale, Grasse) ; cases en erreur : style (Lettre, Fond, Barrée) et couleur (Rouge,
+    Orange, Violet, `--grid-wrong-<couleur>` de `theme.css`).
   - Écran (`components/PuzzleBoard.vue`, choix de Michel du 2026-12-08) : large (≥ 900 px) grille et toutes les
     définitions à droite (`ClueList.vue`) ; étroit, barre de la définition courante (toucher → toutes les
     définitions), ‹ ›, loupe quand les cases font moins de 30 px (cases de 34 px, la grille suit le curseur). Écran

@@ -9,7 +9,10 @@ import { lineLabel } from "@/features/crosswords/model/words";
 
 import { EMPTY } from "@/features/crosswords/services/letterStore";
 
-import { crosswordSettings } from "@/features/crosswords/services/settings";
+import {
+  appearanceStyle,
+  crosswordSettings,
+} from "@/features/crosswords/services/settings";
 
 /* =========================
    Grid
@@ -17,7 +20,8 @@ import { crosswordSettings } from "@/features/crosswords/services/settings";
    As printed in the newspaper: column numbers on top, row
    letters on the left, grey cells numbered 1…N for the
    mystery word (unless the mystery word is turned off in
-   « Réglages »: plain cells). The current word is highlighted, the cursor
+   « Réglages »: plain cells). Letters (font, size, weight) and
+   wrong cells (style, colour) as set in « Réglages ». The current word is highlighted, the cursor
    cell more strongly; wrong letters (« Vérifier ») in red,
    revealed cells with a corner mark. Cell size given by the parent (fit to
    the screen, or enlarged by the magnifier).
@@ -64,7 +68,9 @@ const rows =
 <template>
   <div
     class="grid"
+    :class="`errors-${crosswordSettings.errorStyle}`"
     :style="{
+      ...appearanceStyle(crosswordSettings),
       '--cell': `${cellSize}px`,
       '--columns': crossword.width,
     }"
@@ -162,8 +168,9 @@ const rows =
   background: var(--grid-cell);
   color: var(--grid-letter);
 
-  font-size: calc(var(--cell) * 0.56);
-  font-weight: 400;
+  font-family: var(--letter-family);
+  font-size: calc(var(--cell) * var(--letter-size));
+  font-weight: var(--letter-weight);
   line-height: 1;
 
   cursor: pointer;
@@ -183,14 +190,34 @@ const rows =
   background: var(--grid-word);
 }
 
-/* Wrong letter: light red cell, above the word highlight; the cursor stays visible on it. */
-.cell.wrong {
-  background: var(--grid-wrong-bg);
-  color: var(--grid-wrong);
+/*
+  Wrong letter, three styles: coloured letter; light cell
+  (above the word highlight, the cursor stays visible on it);
+  cell crossed by a diagonal line, letter unchanged.
+*/
+.errors-text .cell.wrong,
+.errors-fill .cell.wrong {
+  color: var(--wrong);
 }
 
-.cell.cursor {
-  background: var(--grid-cursor);
+.errors-fill .cell.wrong {
+  background-color: var(--wrong-bg);
+}
+
+.errors-strike .cell.wrong {
+  background-image:
+    linear-gradient(
+      to top right,
+      transparent calc(50% - 1.5px),
+      var(--wrong) calc(50% - 1.5px),
+      var(--wrong) calc(50% + 1.5px),
+      transparent calc(50% + 1.5px)
+    );
+}
+
+/* Above the light cell of a wrong letter. */
+.grid .cell.cursor {
+  background-color: var(--grid-cursor);
 }
 
 .cell.revealed {
