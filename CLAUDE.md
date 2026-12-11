@@ -33,7 +33,7 @@ Toute évolution s'y reporte.
 - Pièces reprises d'iHomeTools (`proxyClient`, `proxyKeyVault`, `environmentGuard`, `environmentState`,
   `browserStorage`, `dataStore`, `versionGuard`, `appStatusGuard`, contrats `environment`, `read`, `appStatus`,
   `AppUnavailable.vue`, `theme.css`) : même comportement, commentaires traduits ; une correction faite d'un côté se
-  reporte de l'autre. Écarts voulus : capacités de whoami non lues (aucune capacité de domaine, D4), pas de
+  reporte de l'autre. Écarts voulus : mode clair de `theme.css` en tons papier chauds au lieu du blanc (moins éblouissant sur l'iPad, 2026-12-11), capacités de whoami non lues (aucune capacité de domaine, D4), pas de
   `holdReloadWhile` ni d'`onAppParameters` tant qu'aucun jeu n'en a besoin.
 - Réseau : uniquement le proxy, via Tailscale (`proxyFetch`, seul module qui lit `VITE_PROXY_URL` et envoie
   `X-Proxy-Key`). Chaque appareil d'un joueur doit être déclaré dans `identities` d'`environments.json` du proxy.
@@ -81,7 +81,7 @@ Toute évolution s'y reporte.
     (lendemain). Solution
     lue à la première action (`contracts/crosswordSolution.ts`, `services/solutionData.ts`), gardée sur l'appareil
     (`crosswords.solution.<id>`, contrôlée par `solutionHash`, retirée avec la grille). Vérifier : lettres fausses
-    en rouge jusqu'à leur changement (non gardées). Révéler : lettres écrites, cases marquées d'un coin et
+    en rouge sur fond rouge clair jusqu'à leur changement (non gardées). Révéler : lettres écrites, cases marquées d'un coin et
     verrouillées, gardées et synchronisées (`revealed` du fichier de progression) ; grille juste avec des cases
     révélées : « Grille complète, avec N cases révélées. ». Empreinte : `model/gridHash.ts`.
   - Réglages (`components/CrosswordsSettings.vue`, `services/settings.ts`, `crosswords.settings`) : « Jouer avec le

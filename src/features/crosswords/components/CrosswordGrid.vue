@@ -183,12 +183,14 @@ const rows =
   background: var(--grid-word);
 }
 
-.cell.cursor {
-  background: var(--grid-cursor);
+/* Wrong letter: light red cell, above the word highlight; the cursor stays visible on it. */
+.cell.wrong {
+  background: var(--grid-wrong-bg);
+  color: var(--grid-wrong);
 }
 
-.cell.wrong {
-  color: var(--grid-wrong);
+.cell.cursor {
+  background: var(--grid-cursor);
 }
 
 .cell.revealed {

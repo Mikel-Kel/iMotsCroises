@@ -5,8 +5,8 @@
   "start_url": "/iMotsCroises/",
   "scope": "/iMotsCroises/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#e8e4da",
+  "theme_color": "#f5f1e8",
   "icons": [
     {
       "src": "/iMotsCroises/icons/icon-192.png",

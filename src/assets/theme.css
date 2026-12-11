@@ -3,14 +3,16 @@
 
    Tokens of HomeTools and iHomeTools; dark mode follows the
    device (prefers-color-scheme), without a setting in the app.
+   Light mode departs from them on purpose: warm paper tones
+   instead of white, less glaring on the iPad.
 ========================================================= */
 
 :root {
   color-scheme: light dark;
 
-  --bg: #f2f4f7;
-  --surface: #ffffff;
-  --surface-soft: #f8fafc;
+  --bg: #e8e4da;
+  --surface: #f5f1e8;
+  --surface-soft: #eee9de;
 
   --text: #0f172a;
   --text-soft: #475569;
@@ -23,27 +25,28 @@
   --warning: #d97706;
   --negative: #b91c1c;
 
-  --border: #e5e7eb;
-  --border-strong: #cbd5e1;
+  --border: #dcd5c7;
+  --border-strong: #c8bfae;
 
-  --input-bg: #ffffff;
-  --input-border: #cbd5e1;
+  --input-bg: #faf7f0;
+  --input-border: #c8bfae;
 
   --btn-primary-bg: var(--primary);
   --btn-primary-text: #ffffff;
-  --btn-secondary-bg: #f1f5f9;
+  --btn-secondary-bg: #e9e3d6;
   --btn-secondary-text: var(--text);
 
   --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.18);
 
   /* Crossword grid: lines, cells, black and grey cells, current word and cursor. */
-  --grid-line: #94a3b8;
-  --grid-cell: #ffffff;
+  --grid-line: #a69d8b;
+  --grid-cell: #faf7f0;
   --grid-block: #0f172a;
-  --grid-mystery: #d1d5db;
+  --grid-mystery: #d8d1c3;
   --grid-word: #dbeafe;
   --grid-cursor: #93c5fd;
   --grid-wrong: #b91c1c;
+  --grid-wrong-bg: #fecaca;
   --grid-revealed: #1e40af;
 
 
@@ -97,7 +100,8 @@
     --grid-mystery: #475569;
     --grid-word: #1e3a8a;
     --grid-cursor: #2563eb;
-    --grid-wrong: #f87171;
+    --grid-wrong: #fca5a5;
+    --grid-wrong-bg: #7f1d1d;
     --grid-revealed: #93c5fd;
 
   }
