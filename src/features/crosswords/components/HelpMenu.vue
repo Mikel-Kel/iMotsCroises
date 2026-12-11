@@ -10,10 +10,12 @@ import type {
    Help (💡)
 
    A bulb opening a small drop-down menu: verify the cell, the
-   word or the grid, reveal the cell or the word. Only from the
-   day after the issue (solutionAvailable,
-   docs/games-contract.md §4.7); before that, the entries are
-   disabled and the menu says why. The menu opens above the
+   word or the grid, reveal the cell or the word. From the day
+   after the issue (solutionAvailable, docs/games-contract.md
+   §4.7); the day of the issue, only verifying the word or the
+   grid, when « Vérifier le jour même » is on and the puzzle
+   has word hashes (sameDay). Other entries are disabled and
+   the menu says why. The menu opens above the
    bulb (clue bar, at the bottom of the screen) or below it
    (top of the clues panel); a touch outside closes it.
 ========================= */
@@ -21,6 +23,7 @@ import type {
 const props =
   defineProps<{
     available: boolean;
+    sameDay: boolean;
     busy: boolean;
     placement: "above" | "below";
   }>();
@@ -57,6 +60,14 @@ function toggle(
 ) {
   lastFocus.value = event.currentTarget as HTMLElement;
   open.value = !open.value;
+}
+
+/* Verifying the word or the grid works the day of the issue with sameDay. */
+function enabled(
+  action: HelpAction,
+  scope: HelpScope
+): boolean {
+  return props.available || (props.sameDay && action === "check" && scope !== "cell");
 }
 
 function choose(
@@ -113,7 +124,7 @@ function onKeydown(
         v-if="!available"
         class="note"
       >
-        Possible dès demain, une fois la solution publiée.
+        {{ sameDay ? "Vérifier la case et révéler : dès demain." : "Possible dès demain, une fois la solution publiée." }}
       </p>
 
       <div
@@ -127,7 +138,7 @@ function onKeydown(
           type="button"
           class="entry"
           role="menuitem"
-          :disabled="!available || busy"
+          :disabled="!enabled(entry.action, entry.scope) || busy"
           @click="choose(entry.action, entry.scope)"
         >
           {{ entry.label }}

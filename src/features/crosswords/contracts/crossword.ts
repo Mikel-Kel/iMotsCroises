@@ -51,6 +51,16 @@ export interface Crossword {
 
   /* SHA-256 (lowercase hexadecimal) of the solution rows joined by "\n". */
   solutionHash: string;
+
+  /*
+    Hash of each word (model/gridHash.ts), in the shape of the
+    clues: verifies a word the day of the issue. null in the
+    files published before version 1.5 of the contract.
+  */
+  wordHashes: {
+    across: string[][];
+    down: string[][];
+  } | null;
 }
 
 function readClueLines(
@@ -61,6 +71,22 @@ function readClueLines(
     asArray(value).map(line => asArray(line).map(clue => asString(clue)));
 
   return Array.from({ length: count }, (_, index) => lines[index] ?? []);
+}
+
+function readWordHashes(
+  value: unknown,
+  height: number,
+  width: number
+): Crossword["wordHashes"] {
+  const hashes =
+    asObject(value);
+
+  return hashes
+    ? {
+        across: readClueLines(hashes.across, height).map(line => line.map(hash => hash.toLowerCase())),
+        down: readClueLines(hashes.down, width).map(line => line.map(hash => hash.toLowerCase())),
+      }
+    : null;
 }
 
 export function readCrossword(
@@ -126,5 +152,8 @@ export function readCrossword(
 
     solutionHash:
       asString(root.solutionHash).toLowerCase(),
+
+    wordHashes:
+      readWordHashes(root.wordHashes, height, width),
   };
 }

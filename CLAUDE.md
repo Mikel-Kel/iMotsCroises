@@ -56,10 +56,10 @@ Toute évolution s'y reporte.
     `services/crosswordIndexData.ts`), lu à la connexion, au retour au premier plan et sur « Actualiser », copie
     gardée (`crosswords.index`). Dans l'ordre du Mac : date (« Jeudi 3 décembre », année si ce n'est pas l'année en
     cours, `format.ts`), taille, « Solution disponible », « Solution demain » (jour de parution, heure de Zurich) ou
-    « Solution bientôt » (jour passé, publication de 02:00 pas encore faite). État du joueur d'après la copie de
-    l'appareil (`progressStatus` de `letterStore.ts`) : « En cours », « Terminée » (remplie, pas juste) ou « Terminée
-    sans erreur » ; couleur du texte de la solution (choix de Michel du 2026-12-11) : grisé si juste, noir si remplie,
-    rouge le jour de parution, vert si la solution est disponible.
+    « Solution bientôt » (jour passé, publication de 02:00 pas encore faite). Une seule ligne d'état (choix de Michel du
+    2026-12-11), d'après la copie de l'appareil (`progressStatus` de `letterStore.ts`) : « Terminée sans erreur »
+    (grisé), « Terminée » (remplie, pas juste ; noir), « En cours », sinon le texte de la solution ; ces deux-là en
+    rouge le jour de parution, en vert si la solution est disponible.
   - Grille : `games/crosswords/<id>.json` (lecteur `contracts/crossword.ts`, `services/puzzleData.ts`), copie gardée
     montrée d'abord (`crosswords.puzzle.<id>`), puis relue dans le magasin. Copies et lettres des grilles absentes de
     l'index retirées à chaque lecture de l'index.
@@ -81,7 +81,9 @@ Toute évolution s'y reporte.
   - Vérifier / révéler (`components/HelpMenu.vue`, ampoule 💡 de la barre de la définition ou du haut du panneau des
     définitions, petit menu déroulant ; choix de Michel du 2026-12-10) : vérifier la case, le mot ou la grille,
     révéler la case ou le mot (ni grille entière ni page du journal), seulement si `solutionAvailable` de l'index
-    (lendemain). Solution
+    (lendemain). Le jour même, avec le réglage « Vérifier le jour même » (choix de Michel du 2026-12-11) : vérifier le
+    mot ou la grille par `wordHashes` (contrat 1.5, `checkWords`, `model/gridHash.ts`) ; un mot complet faux est
+    marqué sur ses cases, sauf celles d'un mot croisé juste. Solution
     lue à la première action (`contracts/crosswordSolution.ts`, `services/solutionData.ts`), gardée sur l'appareil
     (`crosswords.solution.<id>`, contrôlée par `solutionHash`, retirée avec la grille). Vérifier : lettres fausses
     selon les réglages (par défaut fond rouge clair) jusqu'à leur changement (non gardées). Révéler : lettres écrites, cases marquées d'un coin et
@@ -92,7 +94,7 @@ Toute évolution s'y reporte.
     défaut ; non : ni cases grisées ni numéros 1…N) ; lettres de la grille : police de l'appareil (Système, Arrondie,
     Journal, Machine à écrire, Manuscrite), taille (Petite 50 % de la case et cases réduites à 85 %, Moyenne 60 %,
     Grande 70 %), épaisseur (Fine, Normale, Appuyée, Grasse) ; cases en erreur : style (Lettre, Fond, Barrée) et couleur (Rouge,
-    Orange, Violet, `--grid-wrong-<couleur>` de `theme.css`).
+    Orange, Violet, `--grid-wrong-<couleur>` de `theme.css`) ; « Vérifier le jour même » (non par défaut).
   - Écran (`components/PuzzleBoard.vue`, choix de Michel du 2026-12-08) : large (≥ 900 px) grille et toutes les
     définitions à droite (`ClueList.vue`) ; étroit, barre de la définition courante (toucher → toutes les
     définitions), ‹ ›, loupe quand les cases font moins de 30 px (cases de 34 px, la grille suit le curseur). Écran

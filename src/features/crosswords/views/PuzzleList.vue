@@ -40,13 +40,13 @@ import { player } from "@/features/crosswords/services/player";
    solution can be read (docs/games-contract.md §4.7: never on
    the issue day, Zurich time). Touching a puzzle opens it.
 
-   State of each puzzle for the player, from the copy of the
-   device (letterStore.ts): « En cours », « Terminée » (filled,
-   not right) or « Terminée sans erreur ». The solution text
-   takes its colour from it: grey when right, black when
-   filled, red on the issue day, green when the solution is
-   available, soft otherwise. Read again when a puzzle is
-   closed and when the app comes back to the foreground.
+   One line of state per puzzle, from the copy of the device
+   (letterStore.ts): « Terminée sans erreur » in grey,
+   « Terminée » (filled, not right) in black, « En cours »,
+   otherwise the solution text; these two in red on the issue
+   day, in green when the solution is available. Read again
+   when a puzzle is closed and when the app comes back to the
+   foreground.
 ========================= */
 
 /* Refreshed when the app comes back to the foreground. */
@@ -101,14 +101,22 @@ const states =
     );
   });
 
-const STATE_TEXT: Record<ProgressStatus, string> = {
-  new: "",
-  started: "En cours",
-  filled: "Terminée",
-  solved: "Terminée sans erreur",
-};
+function stateText(
+  entry: CrosswordEntry
+): string {
+  switch (states.value.get(entry.id)) {
+    case "solved":
+      return "Terminée sans erreur";
+    case "filled":
+      return "Terminée";
+    case "started":
+      return "En cours";
+    default:
+      return solutionText(entry);
+  }
+}
 
-function solutionTone(
+function stateTone(
   entry: CrosswordEntry
 ): string {
   const state =
@@ -146,15 +154,7 @@ function solutionTone(
           @click="openPuzzle(entry.id)"
         >
           <div class="day">
-            <span>{{ dayTitle(entry.date, today) }}</span>
-
-            <span
-              v-if="STATE_TEXT[states.get(entry.id) ?? 'new']"
-              class="state-badge"
-              :class="states.get(entry.id)"
-            >
-              {{ STATE_TEXT[states.get(entry.id) ?? "new"] }}
-            </span>
+            {{ dayTitle(entry.date, today) }}
           </div>
 
           <div class="details">
@@ -162,9 +162,9 @@ function solutionTone(
 
             <span
               class="solution"
-              :class="solutionTone(entry)"
+              :class="stateTone(entry)"
             >
-              {{ solutionText(entry) }}
+              {{ stateText(entry) }}
             </span>
           </div>
         </button>
@@ -238,36 +238,7 @@ li + li {
 }
 
 .day {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-
   font-weight: 600;
-}
-
-.state-badge {
-  flex: none;
-
-  padding: 2px 10px;
-
-  border-radius: 999px;
-
-  background: var(--primary-soft);
-  color: var(--primary);
-
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-}
-
-.state-badge.filled {
-  background: var(--surface-soft);
-  color: var(--text);
-}
-
-.state-badge.solved {
-  background: var(--surface-soft);
-  color: var(--text-soft);
 }
 
 .details {

@@ -24,6 +24,9 @@ import { storedEnvId } from "@/core/services/environment/environmentState";
      size also sets the cells: a small font gets smaller cells
      (more compact grid); medium and large take the whole room.
    - errorStyle, errorColor: wrong letters after « Vérifier ».
+   - sameDayCheck: « Vérifier » the word or the grid the day of
+     the issue, by word hashes (off by default); the cell and
+     « Révéler » stay for the day after.
 ========================= */
 
 const SETTINGS_NAME = "crosswords.settings";
@@ -41,6 +44,7 @@ export type CrosswordSettings = {
   letterWeight: LetterWeight;
   errorStyle: ErrorStyle;
   errorColor: ErrorColor;
+  sameDayCheck: boolean;
 };
 
 const DEFAULTS: CrosswordSettings = {
@@ -50,6 +54,7 @@ const DEFAULTS: CrosswordSettings = {
   letterWeight: "regular",
   errorStyle: "fill",
   errorColor: "red",
+  sameDayCheck: false,
 };
 
 export const LETTER_FONTS: { value: LetterFont; label: string; family: string }[] = [
@@ -112,6 +117,7 @@ function readSettings(
     letterWeight: oneOf(value.letterWeight, LETTER_WEIGHTS, DEFAULTS.letterWeight),
     errorStyle: oneOf(value.errorStyle, ERROR_STYLES, DEFAULTS.errorStyle),
     errorColor: oneOf(value.errorColor, ERROR_COLORS, DEFAULTS.errorColor),
+    sameDayCheck: typeof value.sameDayCheck === "boolean" ? value.sameDayCheck : DEFAULTS.sameDayCheck,
   };
 }
 

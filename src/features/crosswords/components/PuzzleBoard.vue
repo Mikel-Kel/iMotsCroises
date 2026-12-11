@@ -57,7 +57,9 @@ import LetterKeyboard from "./LetterKeyboard.vue";
 
    💡 (clue bar, or top of the clues panel): verify the cell,
    the word or the grid, reveal the cell or the word, from the
-   day after the issue (solutionAvailable). The solution is
+   day after the issue (solutionAvailable); the day of the
+   issue, verify the word or the grid by word hashes when
+   « Vérifier le jour même » is on. The solution is
    read at the first action (solutionData.ts); the outcome
    shows above the grid until the cursor moves.
 ========================= */
@@ -142,8 +144,27 @@ function checkText(
     return checked === 1 ? "La lettre est juste." : "Toutes les lettres sont justes.";
   }
 
-  return wrong === 1 ? "1 lettre fausse, en rouge." : `${wrong} lettres fausses, en rouge.`;
+  return wrong === 1 ? "1 lettre fausse, marquée." : `${wrong} lettres fausses, marquées.`;
 }
+
+function checkWordsText(
+  checked: number,
+  wrong: number
+): string {
+  if (checked === 0) {
+    return "Aucun mot complet à vérifier.";
+  }
+
+  if (wrong === 0) {
+    return checked === 1 ? "Le mot est juste." : "Tous les mots complets sont justes.";
+  }
+
+  return wrong === 1 ? "1 mot faux, marqué." : `${wrong} mots faux, marqués.`;
+}
+
+/* « Vérifier » the word or the grid the day of the issue (word hashes, « Réglages »). */
+const sameDay =
+  computed(() => crosswordSettings.value.sameDayCheck && props.crossword.wordHashes !== null);
 
 async function help(
   action: HelpAction,
@@ -153,6 +174,17 @@ async function help(
   notice.value = null;
 
   try {
+    if (!props.solutionAvailable && action === "check" && scope !== "cell" && props.crossword.wordHashes) {
+      const { checked, wrong } =
+        await game.checkWords(scope, props.crossword.wordHashes);
+
+      notice.value = {
+        tone: wrong === 0 ? "positive" : "negative",
+        text: checkWordsText(checked, wrong),
+      };
+      return;
+    }
+
     const solution =
       await loadSolution(props.crossword);
 
@@ -428,6 +460,7 @@ onBeforeUnmount(() => {
         <HelpMenu
           v-model:open="helpOpen"
           :available="solutionAvailable"
+          :same-day="sameDay"
           :busy="helpBusy"
           placement="above"
           @action="help"
@@ -452,6 +485,7 @@ onBeforeUnmount(() => {
         <HelpMenu
           v-model:open="helpOpen"
           :available="solutionAvailable"
+          :same-day="sameDay"
           :busy="helpBusy"
           placement="below"
           @action="help"

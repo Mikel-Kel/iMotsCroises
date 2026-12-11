@@ -9,7 +9,10 @@ import type {
   Crossword,
 } from "@/features/crosswords/contracts/crossword";
 
-import { gridHash } from "@/features/crosswords/model/gridHash";
+import {
+  gridHash,
+  wordHash,
+} from "@/features/crosswords/model/gridHash";
 
 import {
   buildWords,
@@ -37,7 +40,9 @@ import { useProgressSync } from "@/features/crosswords/services/progressSync";
    With the solution (from the day after the issue): « Vérifier »
    marks the wrong letters of the cell, the word or the grid
    until they change; « Révéler » writes their letters, and the
-   revealed cells can no longer be changed.
+   revealed cells can no longer be changed. The day of the
+   issue, « Vérifier » the word or the grid compares word
+   hashes instead (checkWords, setting of « Réglages »).
 
    Moves: a cell touched again switches direction; a letter
    goes to the next empty cell of the word (from the start of
@@ -409,6 +414,66 @@ export function useCrosswordGame(
     return { checked, wrong };
   }
 
+  /*
+    Day of the issue, without the solution: compares the hash of
+    each complete word of the scope (current word or whole grid)
+    with wordHashes. A wrong word is marked on all its cells,
+    except those of a right crossing word. Counts of words
+    checked and wrong.
+  */
+  async function checkWords(
+    scope: "word" | "grid",
+    hashes: NonNullable<Crossword["wordHashes"]>
+  ): Promise<{ checked: number; wrong: number }> {
+    const scoped =
+      scope === "word"
+        ? (currentWord.value ? [currentWord.value] : [])
+        : map.words;
+
+    const right =
+      new Set<string>();
+
+    const wrongWords: Word[] = [];
+
+    let checked = 0;
+
+    for (const word of scoped) {
+      const text =
+        word.cells.map(cell => letters.value[cell.row][cell.column]).join("");
+
+      const expected =
+        hashes[word.direction][word.line]?.[word.rank];
+
+      if (!expected || text.includes(EMPTY)) {
+        continue;
+      }
+
+      checked += 1;
+
+      if (await wordHash(crossword.id, word.direction, word.line, word.rank, text) === expected) {
+        word.cells.forEach(cell => right.add(cellKey(cell)));
+      } else {
+        wrongWords.push(word);
+      }
+    }
+
+    const marks =
+      new Set(wrongCells.value);
+
+    right.forEach(key => marks.delete(key));
+
+    for (const word of wrongWords) {
+      word.cells
+        .map(cellKey)
+        .filter(key => !right.has(key))
+        .forEach(key => marks.add(key));
+    }
+
+    wrongCells.value = marks;
+
+    return { checked, wrong: wrongWords.length };
+  }
+
   /* Writes the letters of the scope; revealed cells are kept. */
   function reveal(
     scope: HelpScope,
@@ -483,6 +548,7 @@ export function useCrosswordGame(
     isRevealed,
     isWrong,
     check,
+    checkWords,
     reveal,
     selectCell,
     selectWord,

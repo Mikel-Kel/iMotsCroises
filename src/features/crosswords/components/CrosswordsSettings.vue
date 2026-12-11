@@ -16,13 +16,14 @@ import {
 /* =========================
    « Mots croisés » section of « Réglages »
 
-   Mystery word; letters of the grid (font, size, thickness);
+   Mystery word; « Vérifier » the day of the issue; letters of
+   the grid (font, size, thickness);
    wrong cells after « Vérifier » (style, colour). The preview
    shows a word of the grid with these settings, its fourth
    letter wrong.
 ========================= */
 
-type ChoiceKey = Exclude<keyof CrosswordSettings, "mysteryWord">;
+type ChoiceKey = Exclude<keyof CrosswordSettings, "mysteryWord" | "sameDayCheck">;
 
 type ChoiceGroup = {
   key: ChoiceKey;
@@ -59,10 +60,11 @@ function choose(
   updateSettings({ [key]: value } as Partial<CrosswordSettings>);
 }
 
-function onMysteryWord(
+function onSwitch(
+  key: "mysteryWord" | "sameDayCheck",
   event: Event
 ) {
-  updateSettings({ mysteryWord: (event.target as HTMLInputElement).checked });
+  updateSettings({ [key]: (event.target as HTMLInputElement).checked });
 }
 </script>
 
@@ -81,7 +83,22 @@ function onMysteryWord(
         class="switch"
         role="switch"
         :checked="crosswordSettings.mysteryWord"
-        @change="onMysteryWord"
+        @change="onSwitch('mysteryWord', $event)"
+      >
+    </label>
+
+    <label class="setting">
+      <span class="setting-text">
+        <span class="setting-name">Vérifier le jour même</span>
+        <span class="setting-hint">Le mot ou la grille, sans rien révéler ; la case et « Révéler » restent pour le lendemain.</span>
+      </span>
+
+      <input
+        type="checkbox"
+        class="switch"
+        role="switch"
+        :checked="crosswordSettings.sameDayCheck"
+        @change="onSwitch('sameDayCheck', $event)"
       >
     </label>
 
