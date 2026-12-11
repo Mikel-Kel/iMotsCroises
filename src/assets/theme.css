@@ -10,9 +10,9 @@
 :root {
   color-scheme: light dark;
 
-  --bg: #e8e4da;
-  --surface: #f5f1e8;
-  --surface-soft: #eee9de;
+  --bg: #dcd6c9;
+  --surface: #ebe6db;
+  --surface-soft: #e3ddd0;
 
   --text: #0f172a;
   --text-soft: #475569;
@@ -25,24 +25,25 @@
   --warning: #d97706;
   --negative: #b91c1c;
 
-  --border: #dcd5c7;
-  --border-strong: #c8bfae;
+  --border: #d0c8b7;
+  --border-strong: #bcb29f;
 
-  --input-bg: #faf7f0;
-  --input-border: #c8bfae;
+  --input-bg: #f2eee5;
+  --input-border: #bcb29f;
 
   --btn-primary-bg: var(--primary);
   --btn-primary-text: #ffffff;
-  --btn-secondary-bg: #e9e3d6;
+  --btn-secondary-bg: #dfd8c9;
   --btn-secondary-text: var(--text);
 
   --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.18);
 
   /* Crossword grid: lines, cells, black and grey cells, current word and cursor. */
-  --grid-line: #a69d8b;
-  --grid-cell: #faf7f0;
+  --grid-line: #9b917e;
+  --grid-cell: #f2eee5;
+  --grid-letter: #3f4a5c;
   --grid-block: #0f172a;
-  --grid-mystery: #d8d1c3;
+  --grid-mystery: #cdc5b4;
   --grid-word: #dbeafe;
   --grid-cursor: #93c5fd;
   --grid-wrong: #b91c1c;
@@ -96,6 +97,7 @@
 
     --grid-line: #475569;
     --grid-cell: #1e293b;
+    --grid-letter: #e2e8f0;
     --grid-block: #000000;
     --grid-mystery: #475569;
     --grid-word: #1e3a8a;

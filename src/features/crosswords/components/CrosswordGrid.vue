@@ -160,10 +160,10 @@ const rows =
   outline: 1px solid var(--grid-line);
 
   background: var(--grid-cell);
-  color: var(--text);
+  color: var(--grid-letter);
 
-  font-size: calc(var(--cell) * 0.62);
-  font-weight: 600;
+  font-size: calc(var(--cell) * 0.56);
+  font-weight: 400;
   line-height: 1;
 
   cursor: pointer;
