@@ -30,7 +30,7 @@ const SETTINGS_NAME = "crosswords.settings";
 
 export type LetterFont = "system" | "rounded" | "serif" | "mono" | "hand";
 export type LetterSize = "small" | "medium" | "large";
-export type LetterWeight = "light" | "regular" | "bold";
+export type LetterWeight = "light" | "regular" | "medium" | "bold";
 export type ErrorStyle = "text" | "fill" | "strike";
 export type ErrorColor = "red" | "orange" | "violet";
 
@@ -73,6 +73,7 @@ export const LETTER_SIZES: { value: LetterSize; label: string; letter: number; c
 export const LETTER_WEIGHTS: { value: LetterWeight; label: string; weight: number }[] = [
   { value: "light", label: "Fine", weight: 300 },
   { value: "regular", label: "Normale", weight: 400 },
+  { value: "medium", label: "Appuyée", weight: 500 },
   { value: "bold", label: "Grasse", weight: 700 },
 ];
 

@@ -88,7 +88,7 @@ Toute évolution s'y reporte.
     2026-12-11), appliqués tout de suite à la grille ouverte, avec un aperçu : « Jouer avec le mot mystère » (oui par
     défaut ; non : ni cases grisées ni numéros 1…N) ; lettres de la grille : police de l'appareil (Système, Arrondie,
     Journal, Machine à écrire, Manuscrite), taille (Petite 50 % de la case et cases réduites à 85 %, Moyenne 60 %,
-    Grande 70 %), graisse (Fine, Normale, Grasse) ; cases en erreur : style (Lettre, Fond, Barrée) et couleur (Rouge,
+    Grande 70 %), épaisseur (Fine, Normale, Appuyée, Grasse) ; cases en erreur : style (Lettre, Fond, Barrée) et couleur (Rouge,
     Orange, Violet, `--grid-wrong-<couleur>` de `theme.css`).
   - Écran (`components/PuzzleBoard.vue`, choix de Michel du 2026-12-08) : large (≥ 900 px) grille et toutes les
     définitions à droite (`ClueList.vue`) ; étroit, barre de la définition courante (toucher → toutes les

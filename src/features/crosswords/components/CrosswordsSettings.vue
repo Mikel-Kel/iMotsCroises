@@ -16,7 +16,7 @@ import {
 /* =========================
    « Mots croisés » section of « Réglages »
 
-   Mystery word; letters of the grid (font, size, weight);
+   Mystery word; letters of the grid (font, size, thickness);
    wrong cells after « Vérifier » (style, colour). The preview
    shows a word of the grid with these settings, its fourth
    letter wrong.
@@ -33,7 +33,7 @@ type ChoiceGroup = {
 const LETTER_GROUPS: ChoiceGroup[] = [
   { key: "letterFont", title: "Police", choices: LETTER_FONTS },
   { key: "letterSize", title: "Taille", choices: LETTER_SIZES },
-  { key: "letterWeight", title: "Graisse", choices: LETTER_WEIGHTS },
+  { key: "letterWeight", title: "Épaisseur", choices: LETTER_WEIGHTS },
 ];
 
 const ERROR_GROUPS: ChoiceGroup[] = [
