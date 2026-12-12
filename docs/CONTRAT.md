@@ -59,7 +59,7 @@ Faits au Mac à la lecture du PDF (contrat d'échange §3) :
 | 10 | `watchDownloads` : motif « 24 heures » ; `processGames` ; agent `releaseGames` (02:00) | Backend | Fait |
 | 11 | Squelette d'`iMotsCroises` (base d'iHomeTools) et liste des grilles | iMotsCroises | Fait |
 | 12 | Écran de jeu : grille, définition, clavier, contrôle « grille juste » | iMotsCroises | Fait |
-| 13a | Progression dans le magasin, synchronisée entre les appareils d'un joueur | iMotsCroises | Fait |
+| 13a | Progression dans le magasin, synchronisée entre les appareils d'un joueur ; états de la liste suivant les autres appareils (relus à chaque lecture de l'index, 2026-12-12) | iMotsCroises | Fait |
 | 13b | Vérifier (case, mot, grille) et révéler (case, mot), à partir du lendemain ; menu de l'ampoule 💡 | iMotsCroises | Fait |
 | 13c | Page PDF (à partir du lendemain) ; accès retiré de l'app le 2026-12-10 | iMotsCroises | Fait |
 | 14 | Dépôt de l'édition complète : `mots-publish` y trouve et extrait la page des mots croisés | Backend/Crossword | Fait |

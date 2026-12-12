@@ -32,6 +32,8 @@ import {
 
 import { player } from "@/features/crosswords/services/player";
 
+import { progressPulled } from "@/features/crosswords/services/progressPull";
+
 /* =========================
    List of the crosswords
 
@@ -41,12 +43,14 @@ import { player } from "@/features/crosswords/services/player";
    the issue day, Zurich time). Touching a puzzle opens it.
 
    One line of state per puzzle, from the copy of the device
-   (letterStore.ts): « Terminée sans erreur » in grey,
-   « Terminée » (filled, not right) in black, « En cours »,
-   otherwise the solution text; these two in red on the issue
-   day, in green when the solution is available. Read again
-   when a puzzle is closed and when the app comes back to the
-   foreground.
+   (letterStore.ts), brought up to date with the other devices
+   of the player on each read of the index (progressPull.ts):
+   « Terminée sans erreur » in grey, « Terminée » (filled, not
+   right) in black, « En cours », otherwise the solution text;
+   these two in red on the issue day, in green when the
+   solution is available. Read again when a puzzle is closed,
+   when the app comes back to the foreground and when a copy
+   of another device is kept.
 ========================= */
 
 /* Refreshed when the app comes back to the foreground. */
@@ -92,6 +96,7 @@ const puzzles =
 const states =
   computed(() => {
     void statesRead.value;
+    void progressPulled.value;
 
     const current =
       player.value;

@@ -25,6 +25,7 @@ import {
   type CrosswordIndex,
 } from "@/features/crosswords/contracts/crosswordIndex";
 
+import { pullProgress } from "./progressPull";
 import { prunePuzzles } from "./puzzleData";
 
 /* =========================
@@ -36,7 +37,8 @@ import { prunePuzzles } from "./puzzleData";
    2 KB for 30 puzzles): the list opens offline with the last
    one received. The list shown stays in place during a
    reload and after a failure. Each index read removes the
-   copies of the puzzles it no longer lists (puzzleData.ts).
+   copies of the puzzles it no longer lists (puzzleData.ts)
+   and reads the progress of the others (progressPull.ts).
 ========================= */
 
 const INDEX_CACHE = "crosswords.index";
@@ -78,6 +80,7 @@ async function loadIndex() {
       crosswordIndex.value = index;
       writeStored(INDEX_CACHE, raw);
       prunePuzzles(index);
+      void pullProgress(index);
     }
 
     indexError.value = "";

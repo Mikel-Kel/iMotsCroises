@@ -59,7 +59,10 @@ Toute évolution s'y reporte.
     « Solution bientôt » (jour passé, publication de 02:00 pas encore faite). Une seule ligne d'état (choix de Michel du
     2026-12-11), d'après la copie de l'appareil (`progressStatus` de `letterStore.ts`) : « Terminée sans erreur »
     (grisé), « Terminée » (remplie, pas juste ; noir), « En cours », sinon le texte de la solution ; ces deux-là en
-    rouge le jour de parution, en vert si la solution est disponible.
+    rouge le jour de parution, en vert si la solution est disponible. À chaque lecture de l'index, progression de
+    chaque grille lue dans le magasin (`services/progressPull.ts`, en parallèle, grille ouverte exclue) et gardée sur
+    l'appareil si plus récente et rien à envoyer (`keepStoreProgress`) : la liste suit les autres appareils du joueur
+    (choix de Michel du 2026-12-12).
   - Grille : `games/crosswords/<id>.json` (lecteur `contracts/crossword.ts`, `services/puzzleData.ts`), copie gardée
     montrée d'abord (`crosswords.puzzle.<id>`), puis relue dans le magasin. Copies et lettres des grilles absentes de
     l'index retirées à chaque lecture de l'index.

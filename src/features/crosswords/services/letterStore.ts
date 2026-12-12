@@ -165,6 +165,75 @@ export function saveLocalProgress(
 }
 
 /*
+  Store copy of the progress kept on the device when it is
+  more recent than the copy of the device, and the device has
+  nothing left to send (progressPull.ts). Checked against the
+  size of the puzzle in the index, the puzzle itself being
+  possibly not read yet. True when kept.
+*/
+export function keepStoreProgress(
+  player: string,
+  puzzle: { id: string; width: number; height: number },
+  raw: unknown
+): boolean {
+  const object =
+    asObject(raw);
+
+  const letters =
+    asArray(object?.letters).map(row => asString(row));
+
+  const updatedAt =
+    asString(object?.updatedAt);
+
+  if (
+    !object ||
+    asString(object.id) !== puzzle.id ||
+    Number.isNaN(Date.parse(updatedAt)) ||
+    letters.length !== puzzle.height ||
+    letters.some(row => row.length !== puzzle.width)
+  ) {
+    return false;
+  }
+
+  const name =
+    lettersName(player, puzzle.id);
+
+  const local =
+    readStored(name, stored => {
+      const localObject =
+        asObject(stored);
+
+      return localObject
+        ? {
+            updatedAt: asString(localObject.updatedAt),
+            pending: localObject.pending !== false,
+          }
+        : null;
+    });
+
+  if (
+    local &&
+    (local.pending || Date.parse(updatedAt) <= (Date.parse(local.updatedAt) || 0))
+  ) {
+    return false;
+  }
+
+  writeStored(name, {
+    id: puzzle.id,
+    updatedAt,
+    letters,
+    revealed: asArray(object.revealed).map(cell => ({
+      row: asNumber(asObject(cell)?.row, -1),
+      column: asNumber(asObject(cell)?.column, -1),
+    })),
+    completedAt: asString(object.completedAt) || null,
+    pending: false,
+  });
+
+  return true;
+}
+
+/*
   State of a puzzle for the list, from the copy of the device:
   nothing entered, started, filled but not right, or right
   (completedAt, revealed cells included).
