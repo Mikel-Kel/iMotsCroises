@@ -72,7 +72,8 @@ Toute évolution s'y reporte.
   - Partie (`model/useCrosswordGame.ts`) : curseur et sens ; case touchée deux fois → autre sens ; lettre → case
     vide suivante du mot (depuis son début si les cases vides sont derrière), mot complet → première case vide du
     mot incomplet suivant, grille complète → le curseur reste ; saisie sur un mot déjà complet : case par case
-    (choix de Michel du 2026-12-09) ; ⌫ efface puis recule ; ‹ › et Tab mot précédent ou suivant ; flèches (d'abord changement de
+    (choix de Michel du 2026-12-09) ; une case marquée fausse par « Vérifier » compte comme vide pour la saisie et
+    les sauts (choix de Michel du 2026-12-13) ; ⌫ efface puis recule ; ‹ › et Tab mot précédent ou suivant ; flèches (d'abord changement de
     sens). Grille remplie : SHA-256 des lignes comparé à `solutionHash`, « Bravo, la grille est juste ! » ou
     « Grille remplie, mais pas encore juste. » (aucune lecture de la solution) ; grille juste → `completedAt`.
   - Progression (choix de Michel du 2026-12-09) : gardée sur l'appareil à chaque saisie (`services/letterStore.ts`,

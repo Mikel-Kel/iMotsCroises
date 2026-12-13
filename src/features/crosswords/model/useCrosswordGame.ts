@@ -45,10 +45,10 @@ import { useProgressSync } from "@/features/crosswords/services/progressSync";
    hashes instead (checkWords, setting of « Réglages »).
 
    Moves: a cell touched again switches direction; a letter
-   goes to the next empty cell of the word (from the start of
-   the word when the empty cells are behind); once the word is
-   complete, to the first empty cell of the next incomplete
-   word. Typing over a complete word goes cell by cell. Erasing
+   goes to the next open cell of the word, empty or marked
+   wrong (from the start of the word when the open cells are
+   behind); once the word is complete, to the first open cell
+   of the next incomplete word. Typing over a complete word goes cell by cell. Erasing
    goes back; an arrow across the current direction first
    switches direction, then moves to the next open cell.
 ========================= */
@@ -189,12 +189,12 @@ export function useCrosswordGame(
     }
   }
 
-  /* First empty cell of the word, otherwise its first cell. */
+  /* First open cell of the word, otherwise its first cell. */
   function selectWord(
     word: Word
   ) {
     const target =
-      word.cells.find(cell => letters.value[cell.row][cell.column] === EMPTY) ?? word.cells[0];
+      word.cells.find(isOpen) ?? word.cells[0];
 
     cursor.value = target;
     direction.value = word.direction;
@@ -259,8 +259,8 @@ export function useCrosswordGame(
     const cell =
       cursor.value;
 
-    const wasEmpty =
-      isEmpty(cell);
+    const wasOpen =
+      isOpen(cell);
 
     setLetter(cell, value);
 
@@ -274,16 +274,16 @@ export function useCrosswordGame(
     const index =
       word.cells.findIndex(other => sameCell(other, cell));
 
-    const emptyCell =
-      word.cells.slice(index + 1).find(isEmpty) ?? word.cells.find(isEmpty);
+    const openCell =
+      word.cells.slice(index + 1).find(isOpen) ?? word.cells.find(isOpen);
 
-    if (emptyCell) {
-      cursor.value = emptyCell;
+    if (openCell) {
+      cursor.value = openCell;
       return;
     }
 
     const next =
-      wasEmpty ? null : neighbourInWord(1);
+      wasOpen ? null : neighbourInWord(1);
 
     if (next) {
       cursor.value = next;
@@ -298,7 +298,14 @@ export function useCrosswordGame(
     return letters.value[cell.row][cell.column] === EMPTY;
   }
 
-  /* First empty cell of the next word with one; the grid complete: the cursor stays. */
+  /* Cell to fill: empty, or marked wrong by « Vérifier » (its letter is to be replaced). */
+  function isOpen(
+    cell: CellPosition
+  ): boolean {
+    return isEmpty(cell) || isWrong(cell);
+  }
+
+  /* First open cell of the next word with one; the grid complete: the cursor stays. */
   function nextIncompleteWord(
     word: Word
   ) {
@@ -312,7 +319,7 @@ export function useCrosswordGame(
       const candidate =
         map.words[(start + step) % count];
 
-      if (candidate.cells.some(isEmpty)) {
+      if (candidate.cells.some(isOpen)) {
         selectWord(candidate);
         return;
       }
