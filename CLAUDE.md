@@ -56,7 +56,7 @@ Toute évolution s'y reporte.
     `services/crosswordIndexData.ts`), lu à la connexion, au retour au premier plan et sur « Actualiser », copie
     gardée (`crosswords.index`). Dans l'ordre du Mac : date (« Jeudi 3 décembre », année si ce n'est pas l'année en
     cours, `format.ts`), taille, « Solution disponible », « Solution demain » (jour de parution, heure de Zurich) ou
-    « Solution bientôt » (jour passé, publication de 02:00 pas encore faite). Une seule ligne d'état (choix de Michel du
+    « Solution bientôt » (jour passé, publication de 04:00 pas encore faite). Une seule ligne d'état (choix de Michel du
     2026-12-11), d'après la copie de l'appareil (`progressStatus` de `letterStore.ts`) : « Terminée sans erreur »
     (grisé), « Terminée » (remplie, pas juste ; noir), « En cours », sinon le texte de la solution ; ces deux-là en
     rouge le jour de parution, en vert si la solution est disponible. À chaque lecture de l'index, progression de

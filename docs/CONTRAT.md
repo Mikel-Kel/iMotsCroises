@@ -12,7 +12,7 @@ page enregistré depuis l'app e-Paper. Usage strictement personnel (abonné), au
 | Partie | Où | Rôle |
 |---|---|---|
 | Lecture du PDF | `../Backend/Crossword` (paquet Swift, privé) | grille, définitions, solution, contrôles ; format de la page dans `Crossword/docs/source-format.md` |
-| Traitement et publication | `../Backend` (`watchDownloads`, `processGames`, agent `releaseGames` à 02:00) | reconnaît le PDF déposé, le fait lire, publie dans le magasin `data` |
+| Traitement et publication | `../Backend` (`watchDownloads`, `processGames`, agent `releaseGames` à 04:00) | reconnaît le PDF déposé, le fait lire, publie dans le magasin `data` |
 | Échange | `../Backend/docs/games-contract.md` | fichiers publiés (`games/`), conservation, progression des joueurs |
 | Frontend | ce repo, `iMotsCroises` (PWA, public) | liste des grilles, jeu, progression |
 
@@ -35,7 +35,7 @@ page enregistré depuis l'app e-Paper. Usage strictement personnel (abonné), au
 - PDF original publié à partir du lendemain (`games/pages/`), plus montré par l'app (2026-12-10).
 
 Phase 2 (2026-12-09) : récupération automatique de l'édition complète sur l'e-Paper web (epaper.24heures.ch), chaque
-nuit à 02:00 sauf le dimanche, édition du jour seulement (une édition manquée se dépose à la main) ; la page des
+nuit à 04:00 (02:00 jusqu'au 2026-12-14) sauf le dimanche, édition du jour seulement (une édition manquée se dépose à la main) ; la page des
 mots croisés en est extraite par `mots-publish`.
 
 Hors périmètre : autres jeux de la page (sudoku…), pour lesquels l'arborescence `games/` du contrat d'échange est déjà
@@ -56,14 +56,14 @@ Faits au Mac à la lecture du PDF (contrat d'échange §3) :
 | 1–7 | Analyse du PDF, extraction complète et contrôles, validés sur trois exemples (d'abord pour une app iOS native) | Backend/Crossword | Fait |
 | 8 | Passage en PWA : paquet déplacé dans le Backend, app iOS retirée, contrat d'échange 1.0 | les deux | Fait |
 | 9 | Outil `mots-publish` (fichiers du contrat, envoi, règle du lendemain, conservation) et tests | Backend/Crossword | Fait |
-| 10 | `watchDownloads` : motif « 24 heures » ; `processGames` ; agent `releaseGames` (02:00) | Backend | Fait |
+| 10 | `watchDownloads` : motif « 24 heures » ; `processGames` ; agent `releaseGames` (04:00) | Backend | Fait |
 | 11 | Squelette d'`iMotsCroises` (base d'iHomeTools) et liste des grilles | iMotsCroises | Fait |
 | 12 | Écran de jeu : grille, définition, clavier, contrôle « grille juste » | iMotsCroises | Fait |
 | 13a | Progression dans le magasin, synchronisée entre les appareils d'un joueur ; états de la liste suivant les autres appareils (relus à chaque lecture de l'index, 2026-12-12) | iMotsCroises | Fait |
 | 13b | Vérifier (case, mot, grille) et révéler (case, mot), à partir du lendemain ; menu de l'ampoule 💡 | iMotsCroises | Fait |
 | 13c | Page PDF (à partir du lendemain) ; accès retiré de l'app le 2026-12-10 | iMotsCroises | Fait |
 | 14 | Dépôt de l'édition complète : `mots-publish` y trouve et extrait la page des mots croisés | Backend/Crossword | Fait |
-| 15 | Script Chrome de l'e-Paper (`fetchEpaper`, téléchargement de l'édition du jour), lancé à 02:00 par `releaseGames` | Backend | Fait |
+| 15 | Script Chrome de l'e-Paper (`fetchEpaper`, téléchargement de l'édition du jour), lancé à 04:00 par `releaseGames`, nouvelles tentatives jusqu'à 06:00 si le site ne confirme pas la session | Backend | Fait |
 
 ## 6. Décisions
 
@@ -83,7 +83,7 @@ Faits au Mac à la lecture du PDF (contrat d'échange §3) :
 | D12 | Combien de grilles garder ? | Les 30 dernières par jeu (`games.keep` d'`AppParameters.json`), purge par le Mac, progression comprise | **Décidé** |
 | D13 | Quand la solution est-elle accessible ? | À partir du lendemain de la parution (heure de Zurich) : solution et page retenues sur le Mac jusque-là ; le jour même, contrôle de fin par `solutionHash` | **Décidé** |
 | D14 | Récupération automatique ? | Chrome piloté par AppleScript (comme Card24) clique « Télécharger l'édition complète en PDF » ; l'édition passe par le dossier surveillé, `mots-publish` en extrait la page (2026-12-09) | **Décidé** |
-| D15 | Quand ? | À 02:00 seulement (agent `releaseGames`), sauf le dimanche, édition du jour seulement ; une édition manquée se dépose à la main (2026-12-10) | **Décidé** |
+| D15 | Quand ? | À 04:00 (agent `releaseGames`, 02:00 jusqu'au 2026-12-14), nouvelles tentatives jusqu'à 06:00 si la session n'est pas confirmée, sauf le dimanche, édition du jour seulement ; une édition manquée se dépose à la main (2026-12-10) | **Décidé** |
 | D16 | Session e-Paper perdue (code par e-mail) ? | Signaler (`ERR` dans le journal Housekeeping), ne rien tenter ; reconnexion à la main. L'onglet e-Paper reste ouvert et connecté dans Chrome, jamais fermé (la fermeture perd la session) (2026-12-10) | **Décidé** |
 | D17 | Réglages ? | ⚙︎ dans l'en-tête, toujours visible, une section par jeu ; gardés sur l'appareil (non synchronisés). Réglages : jouer avec le mot mystère (oui par défaut ; non : ni cases grisées ni numéros) (2026-12-10) ; police, taille (une petite police réduit les cases) et épaisseur des lettres, style et couleur des cases en erreur, vérifier le mot ou la grille le jour même par empreintes de mots (contrat d'échange 1.5) (2026-12-11) | **Décidé** |
 
