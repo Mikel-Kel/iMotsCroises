@@ -34,6 +34,7 @@ import ClueList from "./ClueList.vue";
 import CrosswordGrid from "./CrosswordGrid.vue";
 import HelpMenu from "./HelpMenu.vue";
 import LetterKeyboard from "./LetterKeyboard.vue";
+import MysteryWord from "./MysteryWord.vue";
 
 /* =========================
    Game screen
@@ -54,6 +55,12 @@ import LetterKeyboard from "./LetterKeyboard.vue";
    texts: the clue bar has a fixed height (two lines of clue,
    the whole clue in « Définitions »), and the messages float
    above the grid (a touch hides them).
+
+   Mystery word on (« Réglages »): its boxes fill as the grid
+   is filled (MysteryWord.vue), in a row under the grid on a
+   narrow screen, in a column beside the grid on a wide one
+   (the height is then the scarce side), taken from the room
+   of the grid.
 
    💡 (clue bar, or top of the clues panel): verify the cell,
    the word or the grid, reveal the cell or the word, from the
@@ -76,6 +83,8 @@ const CLUES_PANEL_WIDTH = 360;
 const ZOOM_THRESHOLD = 30;
 const ZOOMED_CELL = 34;
 const MIN_CELL = 12;
+const MYSTERY_GAP = 3;
+const MYSTERY_MARGIN = 12;
 
 const game =
   useCrosswordGame(props.crossword, props.player);
@@ -231,14 +240,43 @@ watch(game.cursor, () => {
 const wide =
   computed(() => rootWidth.value >= WIDE_MIN_WIDTH);
 
+const showMystery =
+  computed(() => crosswordSettings.value.mysteryWord && props.crossword.mysteryCells.length > 0);
+
+/*
+  Size of a box of the mystery word: at most a zoomed cell, its
+  boxes fitting the width of the screen (narrow) or the height
+  of the grid area (wide).
+*/
+const mysteryCell =
+  computed(() => {
+    const count =
+      props.crossword.mysteryCells.length;
+
+    if (!showMystery.value) {
+      return 0;
+    }
+
+    const room =
+      wide.value
+        ? area.value.height - 2 * MYSTERY_MARGIN
+        : rootWidth.value - 2 * MYSTERY_MARGIN;
+
+    return Math.max(MIN_CELL, Math.min(ZOOMED_CELL, Math.floor((room - (count - 1) * MYSTERY_GAP) / count)));
+  });
+
 /*
   Size of a cell for the grid to fit: label row and column of
-  0.8 cell, 1 px lines between the cells.
+  0.8 cell, 1 px lines between the cells; on a wide screen,
+  beside the column of the mystery word.
 */
 const fitCell =
   computed(() => {
-    const { width, height } = area.value;
+    const { height } = area.value;
     const { width: columns, height: rows } = props.crossword;
+
+    const width =
+      area.value.width - (wide.value && showMystery.value ? mysteryCell.value + MYSTERY_MARGIN : 0);
 
     const size =
       Math.min(
@@ -382,12 +420,31 @@ onBeforeUnmount(() => {
           class="grid-area"
           :class="{ zoomed: zoomed && canZoom }"
         >
-          <CrosswordGrid
-            :crossword="crossword"
-            :game="game"
-            :cell-size="cellSize"
-          />
+          <div class="grid-row">
+            <CrosswordGrid
+              :crossword="crossword"
+              :game="game"
+              :cell-size="cellSize"
+            />
+
+            <MysteryWord
+              v-if="showMystery && wide"
+              :crossword="crossword"
+              :game="game"
+              :cell-size="mysteryCell"
+              vertical
+            />
+          </div>
         </div>
+
+        <MysteryWord
+          v-if="showMystery && !wide"
+          class="mystery-row"
+          :crossword="crossword"
+          :game="game"
+          :cell-size="mysteryCell"
+          :vertical="false"
+        />
 
         <div
           v-if="(game.result.value && !resultHidden) || notice"
@@ -616,6 +673,21 @@ onBeforeUnmount(() => {
   padding: 8px;
 
   overflow: hidden;
+}
+
+/* The grid, and on a wide screen the column of the mystery word beside it. */
+.grid-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin: auto;
+}
+
+.mystery-row {
+  flex: none;
+
+  padding: 0 12px 8px;
 }
 
 /* Enlarged grid: scrolls in both directions. */

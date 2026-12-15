@@ -95,7 +95,8 @@ Toute évolution s'y reporte.
     révélées : « Grille complète, avec N cases révélées. ». Empreinte : `model/gridHash.ts`.
   - Réglages (`components/CrosswordsSettings.vue`, `services/settings.ts`, `crosswords.settings`, choix de Michel du
     2026-12-11), appliqués tout de suite à la grille ouverte, avec un aperçu : « Jouer avec le mot mystère » (oui par
-    défaut ; non : ni cases grisées ni numéros 1…N) ; lettres de la grille : police de l'appareil (Système, Arrondie,
+    défaut : cases du mot remplies au fil de la grille, `components/MysteryWord.vue`, en ligne sous la grille en étroit,
+    en colonne à côté en large, choix de Michel du 2026-12-15 ; non : ni cases grisées ni numéros 1…N ni cases du mot) ; lettres de la grille : police de l'appareil (Système, Arrondie,
     Journal, Machine à écrire, Manuscrite), taille (Petite 50 % de la case et cases réduites à 85 %, Moyenne 60 %,
     Grande 70 %), épaisseur (Fine, Normale, Appuyée, Grasse) ; cases en erreur : style (Lettre, Fond, Barrée) et couleur (Rouge,
     Orange, Violet, `--grid-wrong-<couleur>` de `theme.css`) ; « Vérifier le jour même » (non par défaut).
