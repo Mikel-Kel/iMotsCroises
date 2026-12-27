@@ -18,7 +18,6 @@ import {
   type HelpScope,
 } from "@/features/crosswords/model/useCrosswordGame";
 
-import { lineLabel } from "@/features/crosswords/model/words";
 
 import {
   cellShare,
@@ -302,21 +301,6 @@ const cellSize =
       : Math.max(MIN_CELL, Math.floor(fitCell.value * cellShare(crosswordSettings.value)))
   );
 
-const clueLabel =
-  computed(() => {
-    const word =
-      game.currentWord.value;
-
-    if (!word) {
-      return "";
-    }
-
-    const arrow =
-      word.direction === "across" ? "→" : "↓";
-
-    return `${arrow} ${lineLabel(word.direction, word.line, game.rowLabels)} · ${word.rank + 1}/${word.lineCount}`;
-  });
-
 const clueText =
   computed(() => {
     const word =
@@ -505,7 +489,6 @@ onBeforeUnmount(() => {
           class="clue-text"
           @click="cluesOpen = true"
         >
-          <span class="clue-label">{{ clueLabel }}</span>
           <span class="clue-body">{{ clueText }}</span>
         </button>
 
@@ -767,14 +750,6 @@ onBeforeUnmount(() => {
   line-clamp: 2;
 
   overflow: hidden;
-}
-
-.clue-label {
-  display: block;
-
-  color: var(--text-soft);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
 }
 
 /* 💡 stays on top of the clues. */

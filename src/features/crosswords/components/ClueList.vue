@@ -8,17 +8,17 @@ import {
 
 import type { CrosswordGame } from "@/features/crosswords/model/useCrosswordGame";
 
-import {
-  lineLabel,
-  type Direction,
-  type Word,
+import type {
+  Direction,
+  Word,
 } from "@/features/crosswords/model/words";
 
 /* =========================
    All the clues
 
    « Horizontalement » by row, « Verticalement » by column, in
-   the order of the newspaper. The clue of the current word is
+   the order of the newspaper, one paragraph a line, without its
+   label (the grid shows it). The clue of the current word is
    highlighted and kept in view; touching a clue selects its
    word. The warnings of the Mac (missing clues) come first.
 ========================= */
@@ -36,7 +36,6 @@ const emit =
 
 interface Line {
   key: string;
-  label: string;
   words: Word[];
 }
 
@@ -54,7 +53,6 @@ function linesOf(
 
   return [...lines.entries()].map(([line, words]) => ({
     key: `${direction}-${line}`,
-    label: lineLabel(direction, line, props.game.rowLabels),
     words,
   }));
 }
@@ -126,8 +124,6 @@ watch(
         :key="line.key"
         class="line"
       >
-        <span class="line-label">{{ line.label }}</span>
-
         <button
           v-for="word in line.words"
           :key="word.rank"
@@ -165,13 +161,6 @@ h2 {
   margin: 0 0 0.35rem;
 
   line-height: 1.5;
-}
-
-.line-label {
-  display: inline-block;
-  min-width: 1.6em;
-
-  font-weight: 700;
 }
 
 /* Clues follow each other on the line, as in the newspaper. */

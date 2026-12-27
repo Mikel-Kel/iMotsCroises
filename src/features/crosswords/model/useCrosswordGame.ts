@@ -551,7 +551,6 @@ export function useCrosswordGame(
   useProgressSync(crossword, player, stored, letters, revealed, completedAt);
 
   return {
-    rowLabels: crossword.rowLabels,
     words: map.words,
     letters,
     cursor,
