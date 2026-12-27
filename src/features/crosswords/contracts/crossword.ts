@@ -6,14 +6,23 @@ import {
   ContractError,
 } from "@/core/contracts/read";
 
+import {
+  readGridNumber,
+  readSource,
+  type CrosswordSource,
+} from "@/features/crosswords/contracts/crosswordIndex";
+
 /* =========================
    games/crosswords/<id>.json
 
    The puzzle to fill and its clues, without the solution
-   (../Backend/docs/games-contract.md §4.3). Rows A, B, … from
-   the top, columns 1, 2, … from the left, both counted from 0
-   here.
+   (../Backend/docs/games-contract.md §4.3). Rows A, B, … (or
+   I, II, …) from the top, columns 1, 2, … from the left, both
+   counted from 0 here.
 ========================= */
+
+/* Row labels printed by the newspaper: A, B, … or I, II, … (Le Temps). */
+export type RowLabels = "letters" | "roman";
 
 export const BLOCK = "#";
 
@@ -30,8 +39,11 @@ export interface CellPosition {
 
 export interface Crossword {
   id: string;
+  source: CrosswordSource;
+  number: number | null;
   date: string;
   page: string;
+  rowLabels: RowLabels;
   width: number;
   height: number;
 
@@ -49,13 +61,17 @@ export interface Crossword {
 
   warnings: string[];
 
-  /* SHA-256 (lowercase hexadecimal) of the solution rows joined by "\n". */
+  /*
+    SHA-256 (lowercase hexadecimal) of the solution rows joined
+    by "\n"; "" until the solution is known (Le Temps, §4.8).
+  */
   solutionHash: string;
 
   /*
     Hash of each word (model/gridHash.ts), in the shape of the
     clues: verifies a word the day of the issue. null in the
-    files published before version 1.5 of the contract.
+    files published before version 1.5 of the contract, and
+    until the solution is known.
   */
   wordHashes: {
     across: string[][];
@@ -128,8 +144,11 @@ export function readCrossword(
 
   return {
     id,
+    source: readSource(root.source),
+    number: readGridNumber(root.number),
     date: asString(root.date),
     page: asString(root.page),
+    rowLabels: root.rowLabels === "roman" ? "roman" : "letters",
     width,
     height,
 

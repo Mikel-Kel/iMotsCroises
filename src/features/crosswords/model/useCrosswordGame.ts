@@ -53,7 +53,8 @@ import { useProgressSync } from "@/features/crosswords/services/progressSync";
    switches direction, then moves to the next open cell.
 ========================= */
 
-export type CheckResult = "correct" | "wrong";
+/* "filled": grid filled, its solution not known yet (Le Temps, docs/games-contract.md §4.8). */
+export type CheckResult = "correct" | "wrong" | "filled";
 
 export type HelpAction = "check" | "reveal";
 
@@ -513,8 +514,14 @@ export function useCrosswordGame(
       const run =
         ++checkRun;
 
-      if (!filled.value || !crossword.solutionHash) {
+      if (!filled.value) {
         result.value = null;
+        completedAt.value = null;
+        return;
+      }
+
+      if (!crossword.solutionHash) {
+        result.value = "filled";
         completedAt.value = null;
         return;
       }
@@ -544,6 +551,7 @@ export function useCrosswordGame(
   useProgressSync(crossword, player, stored, letters, revealed, completedAt);
 
   return {
+    rowLabels: crossword.rowLabels,
     words: map.words,
     letters,
     cursor,

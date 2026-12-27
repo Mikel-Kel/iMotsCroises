@@ -7,9 +7,16 @@ import {
   watch,
 } from "vue";
 
-import type { CrosswordEntry } from "@/features/crosswords/contracts/crosswordIndex";
+import logo24heures from "@/assets/logos/24heures.png";
+import logoLeTemps from "@/assets/logos/letemps.png";
+
+import type {
+  CrosswordEntry,
+  CrosswordSource,
+} from "@/features/crosswords/contracts/crosswordIndex";
 
 import {
+  addDays,
   dayTitle,
   zurichToday,
 } from "@/features/crosswords/format";
@@ -34,13 +41,21 @@ import { player } from "@/features/crosswords/services/player";
 
 import { progressPulled } from "@/features/crosswords/services/progressPull";
 
+import {
+  chooseSource,
+  chosenSource,
+} from "@/features/crosswords/services/sourceChoice";
+
 /* =========================
    List of the crosswords
 
-   Puzzles of games/crosswords/index.json, in the order of the
-   Mac (most recent first): issue date, size, and when the
-   solution can be read (docs/games-contract.md §4.7: never on
-   the issue day, Zurich time). Touching a puzzle opens it.
+   The logos of 24 heures and Le Temps above the list choose
+   the newspaper (sourceChoice.ts). Puzzles of that newspaper in
+   games/crosswords/index.json, in the order of the Mac (most
+   recent first): issue date, grid number (Le Temps), size, and
+   when the solution can be read (docs/games-contract.md §4.7:
+   never on the issue day, Zurich time; §4.8: Le Temps, with the
+   grid of the next Saturday). Touching a puzzle opens it.
 
    One line of state per puzzle, from the copy of the device
    (letterStore.ts), brought up to date with the other devices
@@ -78,11 +93,22 @@ onMounted(() => document.addEventListener("visibilitychange", updateToday));
 
 onBeforeUnmount(() => document.removeEventListener("visibilitychange", updateToday));
 
+const SOURCES: { source: CrosswordSource; name: string; logo: string }[] = [
+  { source: "24heures", name: "24 heures", logo: logo24heures },
+  { source: "letemps", name: "Le Temps", logo: logoLeTemps },
+];
+
 function solutionText(
   entry: CrosswordEntry
 ): string {
   if (entry.solutionAvailable) {
     return "Solution disponible";
+  }
+
+  if (entry.source === "letemps") {
+    return addDays(entry.date, 7) > today.value
+      ? "Solution samedi prochain"
+      : "Solution bientôt";
   }
 
   return entry.date >= today.value
@@ -91,7 +117,9 @@ function solutionText(
 }
 
 const puzzles =
-  computed(() => crosswordIndex.value?.puzzles ?? []);
+  computed(() =>
+    (crosswordIndex.value?.puzzles ?? []).filter(entry => entry.source === chosenSource.value)
+  );
 
 const states =
   computed(() => {
@@ -145,6 +173,27 @@ function stateTone(
 
 <template>
   <main class="crosswords">
+    <nav
+      class="sources"
+      aria-label="Journal"
+    >
+      <button
+        v-for="choice in SOURCES"
+        :key="choice.source"
+        type="button"
+        class="source"
+        :class="{ chosen: choice.source === chosenSource }"
+        :aria-label="choice.name"
+        :aria-pressed="choice.source === chosenSource"
+        @click="chooseSource(choice.source)"
+      >
+        <img
+          :src="choice.logo"
+          alt=""
+        >
+      </button>
+    </nav>
+
     <ul
       v-if="puzzles.length"
       class="list"
@@ -163,7 +212,9 @@ function stateTone(
           </div>
 
           <div class="details">
-            <span>{{ entry.width }} × {{ entry.height }}</span>
+            <span>
+              <template v-if="entry.number !== null">Grille {{ entry.number }} · </template>{{ entry.width }} × {{ entry.height }}
+            </span>
 
             <span
               class="solution"
@@ -201,6 +252,44 @@ function stateTone(
   -webkit-overflow-scrolling: touch;
 
   padding: var(--gutter) var(--gutter) calc(var(--safe-bottom) + var(--gutter));
+}
+
+.sources {
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+
+  margin: 0 auto var(--gutter);
+}
+
+.source {
+  padding: 3px;
+
+  border: 2px solid transparent;
+  border-radius: 14px;
+
+  background: transparent;
+
+  opacity: 0.45;
+  filter: grayscale(0.6);
+
+  cursor: pointer;
+}
+
+.source.chosen {
+  border-color: var(--text-soft);
+
+  opacity: 1;
+  filter: none;
+}
+
+.source img {
+  display: block;
+
+  width: 48px;
+  height: 48px;
+
+  border-radius: 11px;
 }
 
 .list {

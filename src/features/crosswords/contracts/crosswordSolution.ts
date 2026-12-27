@@ -28,6 +28,7 @@ export function solutionFile(
 export interface CrosswordSolution {
   id: string;
   rows: string[];
+  /* "" without a mystery word (Le Temps). */
   mysteryWord: string;
 }
 

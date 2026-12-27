@@ -1,7 +1,8 @@
 # iMotsCroises — PWA (front-end)
 
 Application personnelle de mots croisés pour l'iPhone, l'iPad et le Mac : joue les grilles de la page « Jeux » de
-*24 heures*, lues et publiées par le Mac. Nom affiché : « Mots croisés ». Développeur unique : Michel.
+*24 heures* et la grille du samedi de *Le Temps* (depuis le 2026-12-27), lues et publiées par le Mac. Nom affiché :
+« Mots croisés ». Développeur unique : Michel.
 
 Repos liés : lecture du PDF et publication dans `../Backend` (paquet Swift `Crossword/`, script `processGames`),
 proxy Flask dans `../hometools-proxy`, PWA sœurs `../HomeTools` et `../iHomeTools` (même socle). Chacun a son propre CLAUDE.md.
@@ -54,9 +55,13 @@ Toute évolution s'y reporte.
   montre la date de la grille et « ‹ Grilles ».
   - Liste : `games/crosswords/index.json` (lecteur `contracts/crosswordIndex.ts`, service
     `services/crosswordIndexData.ts`), lu à la connexion, au retour au premier plan et sur « Actualiser », copie
-    gardée (`crosswords.index`). Dans l'ordre du Mac : date (« Jeudi 3 décembre », année si ce n'est pas l'année en
-    cours, `format.ts`), taille, « Solution disponible », « Solution demain » (jour de parution, heure de Zurich) ou
-    « Solution bientôt » (jour passé, publication de 04:00 pas encore faite). Une seule ligne d'état (choix de Michel du
+    gardée (`crosswords.index`). Au-dessus de la liste, les logos de *24 heures* et de *Le Temps*
+    (`src/assets/logos/`, fournis par Michel, sans texte) choisissent le journal (`services/sourceChoice.ts`,
+    `crosswords.source`, *24 heures* par défaut ; `source` de l'index, contrat 1.7). Dans l'ordre du Mac : date
+    (« Jeudi 3 décembre », année si ce n'est pas l'année en cours, `format.ts`), numéro (« Grille 265 », *Le Temps*),
+    taille, « Solution disponible », « Solution demain » (jour de parution, heure de Zurich) ou « Solution bientôt »
+    (jour passé, publication de 04:00 pas encore faite) ; *Le Temps* : « Solution samedi prochain », puis « Solution
+    bientôt ». Une seule ligne d'état (choix de Michel du
     2026-12-11), d'après la copie de l'appareil (`progressStatus` de `letterStore.ts`) : « Terminée sans erreur »
     (grisé), « Terminée » (remplie, pas juste ; noir), « En cours », sinon le texte de la solution ; ces deux-là en
     rouge le jour de parution, en vert si la solution est disponible. À chaque lecture de l'index, progression de
@@ -67,8 +72,8 @@ Toute évolution s'y reporte.
     montrée d'abord (`crosswords.puzzle.<id>`), puis relue dans le magasin. Copies et lettres des grilles absentes de
     l'index retirées à chaque lecture de l'index.
   - Mots (`model/words.ts`) : suites d'au moins deux cases blanches ; définition de même rang dans la ligne ou la
-    colonne, « (définition absente) » au-delà (coquille du journal). Repères du journal : lignes A, B, …, colonnes
-    1, 2, …
+    colonne, « (définition absente) » au-delà (coquille du journal). Repères du journal : lignes A, B, … (I, II, …
+    pour *Le Temps*, `rowLabels`, plus petits dans la grille), colonnes 1, 2, …
   - Partie (`model/useCrosswordGame.ts`) : curseur et sens ; case touchée deux fois → autre sens ; lettre → case
     vide suivante du mot (depuis son début si les cases vides sont derrière), mot complet → première case vide du
     mot incomplet suivant, grille complète → le curseur reste ; saisie sur un mot déjà complet : case par case
@@ -76,6 +81,8 @@ Toute évolution s'y reporte.
     les sauts (choix de Michel du 2026-12-13) ; ⌫ efface puis recule ; ‹ › et Tab mot précédent ou suivant ; flèches (d'abord changement de
     sens). Grille remplie : SHA-256 des lignes comparé à `solutionHash`, « Bravo, la grille est juste ! » ou
     « Grille remplie, mais pas encore juste. » (aucune lecture de la solution) ; grille juste → `completedAt`.
+    Sans `solutionHash` (*Le Temps*, solution la semaine suivante, contrat §4.8) : « Grille remplie. », ni juste ni
+    fausse, `completedAt` vide ; la solution publiée, le contrôle se fait à l'ouverture.
   - Progression (choix de Michel du 2026-12-09) : gardée sur l'appareil à chaque saisie (`services/letterStore.ts`,
     `crosswords.letters.<joueur>.<id>`, forme du fichier de progression plus `pending`), écrite dans le magasin
     (`services/progressSync.ts`, `games/progress/<joueur>/crosswords/<id>.json`, lecteur `contracts/progress.ts`)

@@ -17,21 +17,42 @@ import {
 
 export const CROSSWORD_INDEX_FILE = "games/crosswords/index.json";
 
+/* Newspaper of a puzzle; missing before version 1.7 of the contract: 24 heures. */
+export type CrosswordSource = "24heures" | "letemps";
+
+export function readSource(
+  value: unknown
+): CrosswordSource {
+  return value === "letemps" ? "letemps" : "24heures";
+}
+
+/* Grid number (« Grille 265 », Le Temps); null when missing. */
+export function readGridNumber(
+  value: unknown
+): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value > 0 ? value : null;
+}
+
 export interface CrosswordEntry {
-  /* raetsel identifier, AAMMJJ. */
+  /* raetsel identifier AAMMJJ (24 heures), T + AAMMJJ (Le Temps). */
   id: string;
+
+  source: CrosswordSource;
+
+  /* Grid number, Le Temps only. */
+  number: number | null;
 
   /* Issue date, AAAA-MM-JJ. */
   date: string;
 
-  /* Page in games/pages/, AAAAMMJJ-NN. */
+  /* Page in games/pages/, AAAAMMJJ-NN; "" for Le Temps, whose page is never published. */
   page: string;
 
   width: number;
   height: number;
   publishedAt: string;
 
-  /* Solution and page in the store (§4.7). */
+  /* Solution (and page) in the store (§4.7, §4.8). */
   solutionAvailable: boolean;
 }
 
@@ -60,6 +81,8 @@ function readEntry(
 
   return {
     id,
+    source: readSource(entry.source),
+    number: readGridNumber(entry.number),
     date,
     page: asString(entry.page),
     width: asNumber(entry.width),

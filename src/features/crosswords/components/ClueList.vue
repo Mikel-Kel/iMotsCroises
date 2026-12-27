@@ -54,7 +54,7 @@ function linesOf(
 
   return [...lines.entries()].map(([line, words]) => ({
     key: `${direction}-${line}`,
-    label: lineLabel(direction, line),
+    label: lineLabel(direction, line, props.game.rowLabels),
     words,
   }));
 }

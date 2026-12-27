@@ -125,6 +125,10 @@ const resultText =
       return "Grille remplie, mais pas encore juste.";
     }
 
+    if (game.result.value === "filled") {
+      return "Grille remplie.";
+    }
+
     const count =
       game.revealedCount.value;
 
@@ -310,7 +314,7 @@ const clueLabel =
     const arrow =
       word.direction === "across" ? "→" : "↓";
 
-    return `${arrow} ${lineLabel(word.direction, word.line)} · ${word.rank + 1}/${word.lineCount}`;
+    return `${arrow} ${lineLabel(word.direction, word.line, game.rowLabels)} · ${word.rank + 1}/${word.lineCount}`;
   });
 
 const clueText =

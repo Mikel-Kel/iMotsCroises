@@ -17,6 +17,17 @@ const dayFormat =
 const dayYearFormat =
   new Intl.DateTimeFormat("fr-CH", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
+/* AAAA-MM-JJ of the day `days` after `date`. */
+export function addDays(
+  date: string,
+  days: number
+): string {
+  const [year, month, day] =
+    date.split("-").map(Number);
+
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+
 /* « Jeudi 3 décembre », with the year when it is not the one of today. */
 export function dayTitle(
   date: string,

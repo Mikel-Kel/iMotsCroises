@@ -82,15 +82,18 @@ const rows =
       :key="`top-${column}`"
       class="label"
     >
-      {{ lineLabel("down", column) }}
+      {{ lineLabel("down", column, crossword.rowLabels) }}
     </span>
 
     <template
       v-for="row in rows"
       :key="`row-${row}`"
     >
-      <span class="label">
-        {{ lineLabel("across", row) }}
+      <span
+        class="label"
+        :class="{ roman: crossword.rowLabels === 'roman' }"
+      >
+        {{ lineLabel("across", row, crossword.rowLabels) }}
       </span>
 
       <div
@@ -154,6 +157,12 @@ const rows =
   color: var(--text-soft);
   font-size: calc(var(--cell) * 0.42);
   font-weight: 600;
+}
+
+/* Up to four characters (VIII, XIII) in the 0.8 cell of the label column. */
+.label.roman {
+  font-size: calc(var(--cell) * 0.3);
+  letter-spacing: -0.04em;
 }
 
 .cell {

@@ -5,7 +5,8 @@ Toute évolution de comportement, de format ou de déploiement s'y reporte.
 ## 1. But
 
 Jouer sur l'iPhone, l'iPad et le Mac le mot croisé de la page « Jeux » du quotidien *24 heures*, à partir du PDF de la
-page enregistré depuis l'app e-Paper. Usage strictement personnel (abonné), aucune redistribution.
+page enregistré depuis l'app e-Paper, et depuis le 2026-12-27 la grille du samedi de *Le Temps*, à partir de la double
+page imprimée en PDF depuis PressReader. Usage strictement personnel (abonné), aucune redistribution.
 
 ## 2. Architecture
 
@@ -64,6 +65,9 @@ Faits au Mac à la lecture du PDF (contrat d'échange §3) :
 | 13c | Page PDF (à partir du lendemain) ; accès retiré de l'app le 2026-12-10 | iMotsCroises | Fait |
 | 14 | Dépôt de l'édition complète : `mots-publish` y trouve et extrait la page des mots croisés | Backend/Crossword | Fait |
 | 15 | Script Chrome de l'e-Paper (`fetchEpaper`, téléchargement de l'édition du jour), lancé à 04:00 par `releaseGames`, nouvelles tentatives jusqu'à 06:00 si le site ne confirme pas la session | Backend | Fait |
+| 16 | *Le Temps* : lecture de la double page PressReader (`LeTempsPage`), contrat d'échange 1.7, publication par `mots-publish` (grille sans solution, solution avec la grille suivante) | Backend/Crossword | Fait |
+| 17 | *Le Temps* dans l'app : choix du journal par les logos, chiffres romains, grille sans solution ; puis motif PressReader dans `downloadWatcher.gamePatterns` | iMotsCroises, Backend | En cours |
+| 18 | Téléchargement automatique depuis PressReader | Backend | À faire |
 
 ## 6. Décisions
 
@@ -86,6 +90,8 @@ Faits au Mac à la lecture du PDF (contrat d'échange §3) :
 | D15 | Quand ? | À 04:00 (agent `releaseGames`, 02:00 jusqu'au 2026-12-14), nouvelles tentatives jusqu'à 06:00 si la session n'est pas confirmée, sauf le dimanche, édition du jour seulement ; une édition manquée se dépose à la main (2026-12-10) | **Décidé** |
 | D16 | Session e-Paper perdue (code par e-mail) ? | Signaler (`ERR` dans le journal Housekeeping), ne rien tenter ; reconnexion à la main. L'onglet e-Paper reste ouvert et connecté dans Chrome, jamais fermé (la fermeture perd la session) (2026-12-10) | **Décidé** |
 | D17 | Réglages ? | ⚙︎ dans l'en-tête, toujours visible, une section par jeu ; gardés sur l'appareil (non synchronisés). Réglages : jouer avec le mot mystère (oui par défaut ; non : ni cases grisées ni numéros) (2026-12-10) ; police, taille (une petite police réduit les cases) et épaisseur des lettres, style et couleur des cases en erreur, vérifier le mot ou la grille le jour même par empreintes de mots (contrat d'échange 1.5) (2026-12-11) | **Décidé** |
+
+| D18 | *Le Temps* ? | Même jeu `crosswords`, deuxième source (`source`, identifiant `T` + `AAMMJJ`), lignes en chiffres romains ; la grille est jouée sans solution une semaine, la solution vient avec la grille suivante ; la double page n'est jamais publiée ; dans l'app, les logos des deux journaux au-dessus de la liste choisissent le journal (2026-12-27) | **Décidé** |
 
 ## 7. Risques
 

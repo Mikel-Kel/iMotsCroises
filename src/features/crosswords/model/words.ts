@@ -1,6 +1,7 @@
 import type {
   CellPosition,
   Crossword,
+  RowLabels,
 } from "@/features/crosswords/contracts/crossword";
 
 /* =========================
@@ -39,14 +40,43 @@ export interface WordMap {
   wordAt(cell: CellPosition, direction: Direction): Word | null;
 }
 
-/* « Ligne A » label: A, B, … for rows, 1, 2, … for columns. */
+const ROMAN: [number, string][] = [
+  [1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"],
+  [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"],
+];
+
+function romanNumeral(
+  value: number
+): string {
+  let rest = value;
+  let numeral = "";
+
+  for (const [amount, symbol] of ROMAN) {
+    while (rest >= amount) {
+      numeral += symbol;
+      rest -= amount;
+    }
+  }
+
+  return numeral;
+}
+
+/*
+  « Ligne A » label: A, B, … (or I, II, … in Le Temps) for rows,
+  1, 2, … for columns.
+*/
 export function lineLabel(
   direction: Direction,
-  line: number
+  line: number,
+  rowLabels: RowLabels = "letters"
 ): string {
-  return direction === "across"
-    ? String.fromCharCode(65 + line)
-    : String(line + 1);
+  if (direction === "down") {
+    return String(line + 1);
+  }
+
+  return rowLabels === "roman"
+    ? romanNumeral(line + 1)
+    : String.fromCharCode(65 + line);
 }
 
 function lineWords(
